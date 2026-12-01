@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Ôn Tập & Thi Thử - Nhập Môn Công Tác Kỹ Sư (9 Chương)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .tab-active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+    .glass-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    @keyframes pulseRed {
+      0%, 100% { background-color: #fef2f2; border-color: #ef4444; }
+      50% { background-color: #fee2e2; border-color: #dc2626; }
+    }
+    .timer-danger { animation: pulseRed 1.2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 pb-8">
+
+  <!-- TOP HEADER (FIXED RESPONSIVE & NO-WRAP BADGE) -->
+  <header id="top-anchor" class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center font-mono font-bold text-base shrink-0 shadow-inner">
+          ENG
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight whitespace-nowrap">Nhập Môn Công Tác Kỹ Sư</h1>
+            <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 whitespace-nowrap">
+              9 Chương • 45 Câu / 50 Phút
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">Hệ thống ôn tập trọng tâm bẫy số liệu, quy trình & thi thử tổng hợp</p>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex flex-wrap gap-1.5 bg-slate-800/95 p-1 rounded-xl border border-slate-700 shrink-0">
+        <button onclick="switchTab('review')" id="nav-review" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <span>📚</span> Ôn Tập & Lọc Bẫy
+        </button>
+        <button onclick="switchTab('cram')" id="nav-cram" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <span>⚡</span> Tủ Số Liệu & Quy Trình
+        </button>
+        <button onclick="switchTab('exam')" id="nav-exam" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center gap-1.5 whitespace-nowrap">
+          <span>⏱️</span> Thi Thử 45 Câu (50p)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: ÔN TẬP THEO CHƯƠNG & CÂU HAY SAI (CÓ PHÂN TRANG)   -->
+    <!-- ========================================================= -->
+    <section id="view-review" class="space-y-4">
+      <!-- Stats & Filter Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Ngân Hàng Trắc Nghiệm Trọng Tâm (108 Câu Chọn Lọc)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Chọn đáp án trực tiếp để xem giải thích & mẹo tránh bẫy số liệu / thứ tự bước.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Đã làm: <strong id="stat-answered" class="font-mono">0</strong>/108
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Đúng: <strong id="stat-correct" class="font-mono">0</strong>
+            </span>
+            <button onclick="resetReviewProgress()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              Làm lại từ đầu
+            </button>
+          </div>
+        </div>
+
+        <!-- Trap Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Lọc dạng câu:</span>
+          <button onclick="setTagFilter('all')" data-tag="all" class="tag-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">
+            Tất cả (108)
+          </button>
+          <button onclick="setTagFilter('number')" data-tag="number" class="tag-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+            🔢 Bẫy Số Liệu, Tỷ Lệ & Quy Đổi SI
+          </button>
+          <button onclick="setTagFilter('process')" data-tag="process" class="tag-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">
+            🔄 Bẫy Các Bước & Quy Trình
+          </button>
+          <button onclick="setTagFilter('concept')" data-tag="concept" class="tag-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition">
+            💡 Khái Niệm & Tình Huống
+          </button>
+        </div>
+
+        <!-- Chapter Selector + Search -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+          <div class="md:col-span-7">
+            <select id="chapter-select" onchange="handleFilterChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none">
+              <option value="all">Tất cả 9 Chương (Toàn bộ giáo trình)</option>
+              <option value="1">Chương 1: Mở đầu về Kỹ thuật</option>
+              <option value="2">Chương 2: Học tập hiệu quả</option>
+              <option value="3">Chương 3: Quản lý dự án</option>
+              <option value="4">Chương 4: Thiết kế kỹ thuật (10 giai đoạn & FRDPARRC)</option>
+              <option value="5">Chương 5: Những cơ sở của Kỹ thuật (Hệ SI, Quy đổi, Toán & Lý)</option>
+              <option value="6">Chương 6: Kỹ năng làm việc nhóm (Tuckman & PDCA)</option>
+              <option value="7">Chương 7: Kỹ năng giải quyết vấn đề (Osborn-Parnes, QFD, Pareto)</option>
+              <option value="8">Chương 8: Giao tiếp kỹ thuật (5 bước soạn thảo & Đồ họa)</option>
+              <option value="9">Chương 9: Đạo đức nghề nghiệp (8 bước & Case study thảm họa)</option>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <input type="text" id="search-input" oninput="handleFilterChange()" placeholder="Tìm từ khóa (VD: Yale, 108, SQ3R, hp, Québec, Pareto...)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination Top Bar -->
+      <div id="pagination-top" class="flex flex-wrap items-center justify-between gap-2 px-1"></div>
+
+      <!-- Questions List (Paginated 8 items/page) -->
+      <div id="review-list" class="space-y-4"></div>
+
+      <!-- Pagination Bottom Bar -->
+      <div id="pagination-bottom" class="flex flex-wrap items-center justify-between gap-2 pt-2"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: TỔNG HỢP "TỦ" SỐ LIỆU & QUY TRÌNH                  -->
+    <!-- ========================================================= -->
+    <section id="view-cram" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white border-none">
+        <h2 class="text-lg sm:text-xl font-bold">Bảng Tổng Hợp Chống Sai Sót Giờ Chót (9 Chương)</h2>
+        <p class="text-xs sm:text-sm text-indigo-200 mt-1">Tổng hợp toàn bộ các con số dễ nhầm lẫn (tỷ lệ %, năm, hệ số quy đổi đơn vị SI) và sơ đồ các bước chuẩn trong giáo trình.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-bold text-base text-amber-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 flex items-center justify-center">🔢</span>
+              1. Bẫy Số Liệu, Tỷ Lệ & Bảng Quy Đổi SI
+            </h3>
+            <span class="text-xs font-mono text-slate-400">Ch.1 – Ch.9</span>
+          </div>
+          <div id="cram-numbers-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-bold text-base text-rose-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center">🔄</span>
+              2. Bẫy Các Bước, Chu Trình & Mô Hình
+            </h3>
+            <span class="text-xs font-mono text-slate-400">Ch.2 – Ch.9</span>
+          </div>
+          <div id="cram-processes-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: THI THỬ 45 CÂU TỔNG HỢP TRONG 50 PHÚT              -->
+    <!-- ========================================================= -->
+    <section id="view-exam" class="hidden space-y-5">
+
+      <!-- Exam Start Screen -->
+      <div id="exam-intro" class="glass-card rounded-2xl p-6 sm:p-10 max-w-3xl mx-auto text-center space-y-6">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto font-bold">
+          ⏱️
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-2xl font-extrabold text-slate-900">Đề Thi Thử Tổng Hợp 9 Chương</h2>
+          <p class="text-sm text-slate-600 max-w-xl mx-auto">
+            Mô phỏng chính xác cấu trúc đề thi chuẩn: <strong>45 câu hỏi trắc nghiệm</strong> làm trong <strong>50 phút</strong>, phân bổ đều <strong>5 câu/chương</strong> từ Chương 1 đến Chương 9 (bao gồm các câu bẫy số liệu, quy đổi đơn vị và quy trình).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto text-left">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Số lượng</div>
+            <div class="font-mono font-bold text-base text-slate-900">45 Câu</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Thời gian</div>
+            <div class="font-mono font-bold text-base text-indigo-600">50:00</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Thang điểm</div>
+            <div class="font-mono font-bold text-base text-emerald-600">10.0 Điểm</div>
+          </div>
+        </div>
+
+        <button onclick="startExam()" class="px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all">
+          Bắt Đầu Tính Giờ & Làm Bài Ngay
+        </button>
+      </div>
+
+      <!-- Exam Active Screen -->
+      <div id="exam-active" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="exam-q-badge" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs">
+                Câu 1 / 45
+              </span>
+              <span id="exam-q-chapter" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                Chương 1
+              </span>
+              <span id="exam-q-tag" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">
+                Số liệu
+              </span>
+            </div>
+            <button onclick="toggleFlagQuestion()" id="exam-flag-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition">
+              🚩 Đánh dấu xem lại
+            </button>
+          </div>
+
+          <h3 id="exam-q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></h3>
+
+          <div id="exam-options" class="space-y-2.5"></div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button onclick="prevExamQuestion()" id="btn-prev" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+              ← Câu trước
+            </button>
+            <button onclick="nextExamQuestion()" id="btn-next" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div id="timer-box" class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-500 uppercase">Thời gian còn lại</div>
+              <div id="exam-timer" class="font-mono text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-0.5">50:00</div>
+            </div>
+            <button onclick="openSubmitModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition">
+              Nộp Bài Thi
+            </button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>Bảng câu hỏi (45 câu)</span>
+              <span>Đã chọn: <strong id="exam-answered-count" class="font-mono text-indigo-600">0</strong>/45</span>
+            </div>
+            <div id="exam-palette" class="grid grid-cols-9 gap-1.5"></div>
+            <div class="flex flex-wrap gap-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Đã làm</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Đánh dấu</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Result Screen -->
+      <div id="exam-result" class="hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-200">
+            <div>
+              <span class="text-xs font-mono uppercase font-bold px-2.5 py-1 rounded bg-emerald-100 text-emerald-800">Kết Quả Bài Thi Thử</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                Điểm số: <span id="res-score" class="text-indigo-600 font-mono">0.00</span> / 10.0
+              </h2>
+              <p id="res-summary" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="startExam()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">
+                🔄 Tạo Đề Thi Mới (45 Câu Khác)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Phân tích theo Dạng câu bẫy</h4>
+              <div id="res-tag-breakdown" class="space-y-2.5"></div>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Kết quả theo từng Chương (5 câu/chương)</h4>
+              <div id="res-chapter-breakdown" class="grid grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-slate-900">Xem Lại Chi Tiết Đáp Án & Giải Thích</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="filterResultList('all')" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Tất cả (45)</button>
+              <button onclick="filterResultList('wrong')" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Chỉ câu làm sai ❌</button>
+              <button onclick="filterResultList('trap')" class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Câu số liệu & quy trình ⚠️</button>
+            </div>
+          </div>
+          <div id="res-questions-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CUSTOM IN-APP SUBMIT MODAL (THAY THẾ WINDOW.CONFIRM BỊ GOOGLE SITES CHẶN) -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold">!</div>
+        <h3 class="text-lg font-extrabold text-slate-900">Xác Nhận Nộp Bài Thi</h3>
+      </div>
+      <p id="submit-modal-text" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Quay lại làm tiếp
+        </button>
+        <button onclick="confirmModalSubmit()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+          Nộp bài & Chấm điểm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE HELPER (Tương thích 100% sandbox iframe của Google Sites)
+    // =========================================================================
+    const safeStorage = {
+      mem: {},
+      get(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return this.mem[key] || null; }
+      },
+      set(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { this.mem[key] = val; }
+      },
+      remove(key) {
+        try { window.localStorage.removeItem(key); } catch (e) { delete this.mem[key]; }
+      }
+    };
+
+    // =========================================================================
+    // 2. DỮ LIỆU "TỦ" SỐ LIỆU & QUY TRÌNH (9 CHƯƠNG)
+    // =========================================================================
+    const CRAM_NUMBERS = [
+      { ch: "Ch.1", title: "Tỷ lệ Chuyên môn vs Kỹ năng mềm", val: "25% chuyên môn — 75% kỹ năng mềm (cực dễ nhầm ngược!)." },
+      { ch: "Ch.1", title: "Các mốc lịch sử & Tổ chức quốc tế", val: "WTO thành lập: 01/01/1995 | Phóng Sputnik 1: năm 1957 | Điện thoại Bell: 1875–1900 | Kỹ thuật điện thương mại hóa: cuối TK 19 | 2 nguyên tắc ASEAN: Đồng thuận & Không can thiệp." },
+      { ch: "Ch.2", title: "Tháp học tập Edgar Dale (sau 2 tuần)", val: "Đọc: 10% | Nghe: 20% | Dạy lại người khác / Mô phỏng / Thực hành: 90%." },
+      { ch: "Ch.2", title: "Quên lãng, Ôn tập & Đọc từ khóa", val: "Không Recite (thuật lại) sau 2 tuần quên 80% (còn nhớ 20%). Ôn lại trong 24 giờ giữ được 80%. 20% từ khóa nắm bắt 80% thông tin. Tốc độ mục tiêu '10 phút mỗi ngày': 100 trang/phút." },
+      { ch: "Ch.2", title: "Khảo sát Đại học Yale (1980)", val: "Chỉ 3% sinh viên viết mục tiêu rõ ràng ra giấy; sau 15 năm, thu nhập nhóm 3% cao gấp 10 lần tổng thu nhập 97% còn lại." },
+      { ch: "Ch.2", title: "Quản lý thời gian & Thói quen", val: "Phân bổ UT1: 20% — UT2: 60%. Nhóm học hiệu quả: 5–8 người. Nhiệm vụ rèn kỷ luật: ≤ 15 phút/ngày, duy trì tối thiểu 1 tháng (30 ngày). Giao tiếp hàng ngày: Nghe 45%, Nói 30%, Đọc 16%, Viết 9%." },
+      { ch: "Ch.3", title: "Mốc công cụ Quản lý dự án", val: "Sơ đồ Gantt: Henry Gantt (1910). Sơ đồ PERT: Hải quân Mỹ (tên lửa Polaris). Đặt hàng dự trữ: nhận sớm hơn 1 tuần." },
+      { ch: "Ch.4", title: "Phương pháp 6-3-5 & Giai đoạn 5", val: "6 người × 3 ý tưởng × 5 lượt chuyền = tối đa 108 ý tưởng. Sau Giai đoạn 5 lọc còn 3 đến 5 phương án." },
+      { ch: "Ch.4", title: "Case study ATM & Thảm họa thiết kế", val: "ATM: 11 phương án -> chọn 3 (Giọng nói PA4: 81đ, Vân tay PA6: 84đ, Võng mạc PA9: 96đ - thắng). Trọng số cao nhất ATM: Độ tin cậy (25%). Cầu Tacoma-Narrows sập: 1940. Mars Climate Orbiter: 1999, thiệt hại 125 triệu USD (nhầm pound và Newton)." },
+      { ch: "Ch.5", title: "7 đơn vị cơ bản hệ SI & Tiền tố", val: "m, kg, s, A, K (Kelvin, không phải °C!), cd, mol. Tiền tố: k (10³), M (10⁶), m (10⁻³), µ (10⁻⁶), n (10⁻⁹). Tối đa 1 tiền tố; nhân đơn vị dùng dấu chấm (m·K/W)." },
+      { ch: "Ch.5", title: "Bảng quy đổi Hệ Anh – Mỹ sang SI", val: "1 in = 2.54 cm | 1 ft = 0.3048 m | 1 yd = 0.9144 m | 1 dặm = 1609.344 m | 1 hải lý = 1852 m | 1 lb = 0.4535924 kg | 1 kgf = 9.80665 N | 1 atm = 101 325 Pa | 1 Bar ≈ 14.5 PSI | 1 hp = 745.7 W (≈ 0.746 kW) | 1 Btu = 1055.06 J | km/h → m/s: chia 3.6." },
+      { ch: "Ch.7", title: "Động não, QFD, Pareto & PERT", val: "Động não nhóm: 6–12 người (Osborn, 1953). QFD: Yoji Akao (1966, Nhật), Ngôi nhà chất lượng 9 vùng, thang 9-3-1-trống; Toyota giảm >60% chi phí, giảm 33% thời gian. Quy tắc bầu 'nửa + 1' áp dụng khi ≥ 10 lựa chọn (14 chọn 8). T_E = (O + 4M + P)/6." },
+      { ch: "Ch.8", title: "Thông số Giao tiếp kỹ thuật", val: "Lập kế hoạch chiếm > 1/3 tổng thời gian viết. Freewriting: 10–15 phút. Rút gọn câu chữ: giảm 10%–20%. Thuyết trình thử: 3 lần. Thư báo (Memo): < 1 trang. Thư tiếng Việt: 6 thành tố. Khảo sát Plain English (2002): 96%." },
+      { ch: "Ch.9", title: "Mốc Đạo đức & Thảm họa kỹ thuật", val: "Cầu Québec sập lần 1: 1907 (75 người chết), lần 2: 1916. Nhẫn kỹ sư Canada: từ 1922, đeo ngón út tay làm việc chính. Tàu Challenger nổ: 1986 (O-ring dưới 0°C). Công ty V. xả thải Thị Vải (1994–2008): cyanure vượt 76 lần, vi sinh vượt 1460 lần." }
+    ];
+
+    const CRAM_PROCESSES = [
+      { ch: "Ch.2", name: "Chu trình học tập 4 bước (Khá/Giỏi)", steps: "1. Xem qua sách & ghi chú → 2. Cố gắng nhớ bài → 3. Làm bài tập thực hành → 4. Đi thi." },
+      { ch: "Ch.2", name: "Quy trình 9 bước học tập xuất sắc", steps: "B1: Xác định mục tiêu rõ ràng → B2: Lập kế hoạch & quản lý thời gian → ... → B9: Đi thi." },
+      { ch: "Ch.2", name: "Phương pháp A.S.P.I.R.E (6 bước - J.R Hayes, 1989)", steps: "Attitude (Thái độ) → Select (Chọn công cụ/tài liệu) → Put together (Tổng hợp) → Inspect (Kiểm tra/hỏi) → Reconsider (Xem xét lại) → Evaluate (Đánh giá)." },
+      { ch: "Ch.2", name: "Phương pháp đọc SQ3R (5 bước - Robinson, 1946)", steps: "Survey (Khảo sát) → Question (Đặt câu hỏi 5W3H) → Read (Đọc) → Recite (Thuật lại) → Review (Ôn tập)." },
+      { ch: "Ch.2", name: "Quy trình ghi nhớ từ khóa (5 bước)", steps: "1. Xác định từ khóa → 2. Chuyển thành hình ảnh → 3. Kết hợp thành câu chuyện hài hước/nghịch lý → 4. Vẽ ra giấy → 5. Ôn lại ít nhất 3 lần." },
+      { ch: "Ch.3", name: "5 bước lập kế hoạch dự án", steps: "B1: Thiết lập thông tin chung → B2: Lập danh sách công việc (WBS) → B3: Xác định cột mốc → B4: Xác định thời gian từng việc → B5: Tổ chức các công việc (PERT/Gantt). (Phân công thành viên làm SAU KHI vạch ra toàn bộ công việc)." },
+      { ch: "Ch.4", name: "10 Giai đoạn Thiết kế kỹ thuật (Lặp lại)", steps: "GĐ1: Xác định vấn đề (Who-What-Why) → GĐ2: Mục tiêu & tiêu chí (Định lượng/Định tính) → GĐ3: Tìm kiếm & thu thập dữ liệu (QUAN TRỌNG NHẤT) → GĐ4: Đề xuất ý tưởng → GĐ5: Phân tích & thiết kế sơ bộ (còn 3–5 PA) → GĐ6: Chế tạo mô hình thử nghiệm → GĐ7: Ra quyết định chế tạo (Ma trận quyết định) → GĐ8: Báo cáo & trao đổi thông tin → GĐ9: Đưa ra thị trường (CƠ HỘI CUỐI CÙNG) → GĐ10: Kiểm tra, đánh giá sau bán." },
+      { ch: "Ch.4", name: "Bảng gạn lọc FRDPARRC", steps: "FR (Functional Requirements) → DP (Design Parameters) → A (Analysis) → R (References) → R (Risk) → C (Countermeasures)." },
+      { ch: "Ch.6", name: "5 giai đoạn phát triển nhóm (Bruce Tuckman)", steps: "1. Forming (Hình thành) → 2. Storming (Bão tố/Xung đột) → 3. Norming (Ổn định) → 4. Performing (Hiệu suất cao) → 5. Adjourning (Kết thúc/Rã nhóm)." },
+      { ch: "Ch.6", name: "Vòng lặp quản lý tiến độ PDCA", steps: "Plan (Lập kế hoạch, WBS) → Do (Thực thi) → Check (Người phản biện kiểm tra chất lượng) → Act (Chỉnh sửa lỗi/Chuẩn hóa)." },
+      { ch: "Ch.7", name: "5 bước Giải quyết vấn đề của Kỹ sư", steps: "1. Nhận diện đúng vấn đề → 2. Xác định nguyên nhân → 3. Tìm giải pháp → 4. Ra quyết định → 5. Kiên trì thực hiện đến khi đạt kết quả." },
+      { ch: "Ch.7", name: "6 bước Giải quyết vấn đề sáng tạo (Osborn–Parnes)", steps: "B1: Tìm kiếm mục tiêu (Mess finding) → B2: Tìm kiếm dữ liệu → B3: Tìm kiếm vấn đề ('Bằng cách nào...', 5 Whys) → B4: Tìm kiếm ý tưởng → B5: Đánh giá ý tưởng (Tiêu chí → Ma trận thang 10 → Chọn) → B6: Thực hiện ý tưởng." },
+      { ch: "Ch.8", name: "5 bước Biên soạn tài liệu kỹ thuật", steps: "1. Lập kế hoạch (>1/3 thời gian) → 2. Phác thảo (Drafting) → 3. Kiểm tra lại (Review) → 4. Biên tập (Editing) → 5. Soát lỗi (Proofreading)." },
+      { ch: "Ch.9", name: "8 bước Giải quyết tình huống khó xử Đạo đức", steps: "B1: Xác định dữ kiện liên quan → B2: Việc phải làm → B3: Người liên quan → B4: Các giải pháp có thể → B5: Đánh giá từng giải pháp → B6: So sánh lựa chọn → B7: Quyết định → B8: Hành động." }
+    ];
+
+    // =========================================================================
+    // 3. NGÂN HÀNG 108 CÂU HỎI TRỌNG TÂM (12 CÂU / CHƯƠNG x 9 CHƯƠNG)
+    // =========================================================================
+    const QUESTIONS_DB = [
+      // ==================== CHƯƠNG 1 (12 CÂU) ====================
+      { id: 101, ch: 1, tag: "number", q: "Theo thực tế tuyển dụng và nghiên cứu được nêu trong Chương 1, kiến thức chuyên môn và kỹ năng mềm đóng góp tỷ lệ khoảng bao nhiêu đối với thành công của một người?", options: ["75% chuyên môn và 25% kỹ năng mềm", "50% chuyên môn và 50% kỹ năng mềm", "25% chuyên môn và 75% kỹ năng mềm", "80% chuyên môn và 20% kỹ năng mềm"], ans: 2, exp: "Bẫy đảo ngược tỷ lệ! Giáo trình nêu rõ: 25% kiến thức chuyên môn và 75% kỹ năng mềm quyết định thành công." },
+      { id: 102, ch: 1, tag: "number", q: "Tổ chức Thương mại Thế giới (WTO) được thành lập vào ngày tháng năm nào?", options: ["01/01/1980", "01/01/1995", "11/01/2007", "28/07/1995"], ans: 1, exp: "WTO thành lập ngày 01/01/1995 (tránh nhầm với ngày Việt Nam gia nhập WTO 11/01/2007 hay gia nhập ASEAN 28/07/1995)." },
+      { id: 103, ch: 1, tag: "number", q: "Trong giai đoạn 1950–1975, Liên Xô lần đầu tiên phóng vệ tinh nhân tạo Sputnik 1 vào không gian vào năm nào?", options: ["1955", "1957", "1962", "1969"], ans: 1, exp: "Liên Xô phóng vệ tinh nhân tạo đầu tiên Sputnik 1 vào năm 1957." },
+      { id: 104, ch: 1, tag: "number", q: "Ngành Kỹ thuật điện lần đầu tiên trở nên quan trọng và hình thành nghề nghiệp liên quan vào thời điểm nào?", options: ["Thế kỷ 15 khi la bàn được dùng rộng rãi", "Cuối thế kỷ 19 sau khi điện báo, điện thoại và năng lượng điện được thương mại hóa", "Cuối thế kỷ 20 khi Internet toàn cầu ra đời", "Đầu thế kỷ 21 khi AI phát triển"], ans: 1, exp: "Ngành Kỹ thuật điện hình thành nghề nghiệp vào cuối thế kỷ 19 và là nhánh lớn nhất liên quan đến thông tin, điều khiển, năng lượng." },
+      { id: 105, ch: 1, tag: "concept", q: "Hai nguyên tắc quan trọng nhất trong thực tiễn hoạt động của ASEAN là gì?", options: ["Cạnh tranh tự do và hội nhập toàn diện", "Liên minh quân sự và đồng tiền chung", "Đồng thuận và Không can thiệp", "Tự do di cư và bãi bỏ biên giới"], ans: 2, exp: "Hai nguyên tắc cốt lõi của ASEAN là 'Đồng thuận' và 'Không can thiệp'." },
+      { id: 106, ch: 1, tag: "concept", q: "Mô hình khối lập phương của Giáo sư Jane Daniels và Richard Grace biểu diễn vị trí người kỹ sư gồm ba cạnh đại diện cho:", options: ["Lý thuyết, Thực hành và Đạo đức", "Lương bổng, Kinh nghiệm và Bằng cấp", "Ngành kỹ thuật, Chức năng công việc và Các ngành công nghiệp", "Thiết kế, Chế tạo và Bảo trì"], ans: 2, exp: "Ba trục của khối lập phương Jane Daniels & Richard Grace: Ngành kỹ thuật – Chức năng công việc – Các ngành công nghiệp." },
+      { id: 107, ch: 1, tag: "concept", q: "Theo định nghĩa, vị trí của 'Kỹ thuật công nghệ' (Engineering Technology) nằm ở đâu trong phổ nghề nghiệp?", options: ["Cao hơn hẳn kỹ sư nghiên cứu lý thuyết", "Nằm trong phạm vi giữa một thợ thủ công và một kỹ sư", "Hoàn toàn tách biệt với hoạt động kỹ thuật", "Đồng nhất với nhân viên hành chính"], ans: 1, exp: "Kỹ thuật công nghệ (Engineering Technology) nằm giữa thợ thủ công (craftsman) và kỹ sư (engineer)." },
+      { id: 108, ch: 1, tag: "concept", q: "Nhà khoa học Việt Nam nào có phát minh tiêu biểu về thiết bị ghi nhận thông số chất độc công nhân tiếp xúc và dùng thiết bị quang học kiểm tra nhanh?", options: ["GS.VS. Trần Đại Nghĩa", "GS.TS. Võ Đình Tuấn", "Johannes Gutenberg", "Leonardo da Vinci"], ans: 1, exp: "GS.TS. Võ Đình Tuấn gắn với thiết bị quang học kiểm tra nhanh chất độc; còn GS.VS. Trần Đại Nghĩa gắn với công nghiệp quốc phòng/chế tạo vũ khí." },
+      { id: 109, ch: 1, tag: "concept", q: "Hệ thống dẫn nước của thành phố Aspendos thời La Mã sử dụng những tháp đá hình vòng cung nhằm mục đích chủ yếu nào?", options: ["Làm tăng áp suất nước bằng cách thu hẹp ống", "Chia hệ thống dẫn nước thành các chặng ngắn hơn nhằm giảm lượng bùn lắng", "Ngăn nước chảy ngược về nguồn", "Tăng nhiệt độ của nước"], ans: 1, exp: "Các tháp đá vòng cung chia hệ thống thành các chặng ngắn hơn giúp giảm lượng bùn lắng." },
+      { id: 110, ch: 1, tag: "concept", q: "Kỹ sư làm công tác nghiên cứu (Research) tại các trung tâm, viện nghiên cứu thường đòi hỏi học vị nào?", options: ["Chứng chỉ nghề bậc 3", "Bằng cử nhân đại cương", "Thạc sĩ hay Tiến sĩ", "Bằng quản trị kinh doanh MBA"], ans: 2, exp: "Chức năng nghiên cứu gắn liền mật thiết với khoa học tự nhiên và thường yêu cầu học vị Thạc sĩ hoặc Tiến sĩ." },
+      { id: 111, ch: 1, tag: "concept", q: "Kỹ thuật công nghiệp (Industrial Engineering) được định nghĩa là ngành tối ưu hóa hệ thống tích hợp gồm những yếu tố nào?", options: ["Chỉ gồm máy móc và nhiên liệu đốt", "Con người, thiết bị, kiến thức, năng lượng, vật liệu và công nghệ", "Phần mềm ứng dụng và mạng Internet", "Bê tông, cốt thép và bản vẽ"], ans: 1, exp: "Kỹ thuật công nghiệp tối ưu hóa hệ thống tích hợp gồm: Con người, thiết bị, kiến thức, năng lượng, vật liệu và công nghệ." },
+      { id: 112, ch: 1, tag: "concept", q: "Toàn cầu hóa kỹ thuật được phát triển ban đầu từ thời gian nào và được duy trì bởi ai?", options: ["Từ thế kỷ XIX, bởi các quốc gia độc lập", "Từ sau Chiến tranh lạnh, bởi các tổ chức phi chính phủ", "Từ thế kỷ XXI, bởi các tổ chức tài chính", "Từ đầu Chiến tranh thế giới thứ hai, được duy trì bởi các tập đoàn đa quốc gia"], ans: 3, exp: "Toàn cầu hóa kỹ thuật phát triển từ đầu Chiến tranh thế giới thứ hai và được duy trì bởi các tập đoàn đa quốc gia." },
+
+      // ==================== CHƯƠNG 2 (12 CÂU) ====================
+      { id: 201, ch: 2, tag: "number", q: "Theo Tháp học tập của Edgar Dale, mức độ ghi nhớ trung bình sau 2 tuần nếu sinh viên chỉ 'ĐỌC' tài liệu là bao nhiêu?", options: ["10%", "20%", "50%", "90%"], ans: 0, exp: "Tháp Edgar Dale sau 2 tuần: Đọc = 10%, Nghe = 20%, Dạy lại người khác / Thực hành thực tế = 90%." },
+      { id: 202, ch: 2, tag: "number", q: "Nếu không tiến hành 'Thuật lại' (Recite) hoặc ôn tập sau khi đọc, con người có xu hướng quên bao nhiêu phần trăm nội dung sau 2 tuần?", options: ["20%", "50%", "80%", "90%"], ans: 2, exp: "Không Recite sẽ quên 80% sau 2 tuần; thực hiện Recite giúp giảm tỷ lệ quên từ 80% xuống còn 20%." },
+      { id: 203, ch: 2, tag: "number", q: "Để duy trì trí nhớ và giữ lại được 80% thông tin vừa học, sinh viên nên ôn lại bài mới học trong khoảng thời gian nào?", options: ["Trong vòng 24 giờ", "Sau 1 tuần", "Ngay trước ngày thi 1 ngày", "Sau 1 tháng"], ans: 0, exp: "Ôn nhanh bài trong vòng 24 giờ sau khi học giúp giữ lại 80% thông tin." },
+      { id: 204, ch: 2, tag: "number", q: "Theo khảo sát tại Đại học Yale (Mỹ) năm 1980, tỷ lệ sinh viên có mục tiêu viết rõ ràng trên giấy và kế hoạch thực hiện là bao nhiêu %?", options: ["84%", "13%", "3%", "20%"], ans: 2, exp: "Chỉ 3% có mục tiêu viết rõ ràng trên giấy; sau 15 năm nhóm 3% này có thu nhập cao gấp 10 lần tổng thu nhập của 97% còn lại." },
+      { id: 205, ch: 2, tag: "number", q: "Khi lập kế hoạch thời gian cho cả năm theo Ma trận quản lý thời gian, sinh viên nên phân bổ tỷ lệ thời gian cho nhóm UT1 và UT2 lần lượt là bao nhiêu?", options: ["UT1 (50%), UT2 (50%)", "UT1 (20%), UT2 (60%)", "UT1 (60%), UT2 (20%)", "UT1 (10%), UT2 (90%)"], ans: 1, exp: "Nên dành khoảng 20% cho UT1 (Khẩn cấp & Hướng mục tiêu) và 60% cho UT2 (Không khẩn cấp nhưng Hướng mục tiêu)." },
+      { id: 206, ch: 2, tag: "number", q: "Phương pháp học theo nhóm đạt hiệu quả cao nhất khi số lượng thành viên trong nhóm khoảng bao nhiêu người?", options: ["2 đến 3 người", "5 đến 8 người", "10 đến 15 người", "Trên 20 người"], ans: 1, exp: "Nhóm học tập hiệu quả nhất từ 5 đến 8 người (tránh nhầm với nhóm động não 6–12 người ở Ch.7)." },
+      { id: 207, ch: 2, tag: "number", q: "Thời gian tối thiểu để duy trì một thói quen mới nhằm biến nó thành kỷ luật tự giác là bao lâu, và mỗi nhiệm vụ rèn luyện hàng ngày không nên dài quá bao nhiêu phút?", options: ["7 ngày; không quá 30 phút", "14 ngày; không quá 45 phút", "Ít nhất 1 tháng (30 ngày); không dài quá 15 phút", "3 tháng; không quá 60 phút"], ans: 2, exp: "Duy trì tối thiểu 1 tháng (30 ngày) và thực hiện nhiệm vụ nhỏ đầu sáng/trước khi ngủ không dài quá 15 phút." },
+      { id: 208, ch: 2, tag: "number", q: "Theo số liệu nghiên cứu về quá trình thông tin trong đời sống hàng ngày, hoạt động giao tiếp nào chiếm tỷ lệ thời gian cao nhất?", options: ["Viết (9%)", "Đọc (16%)", "Nói (30%)", "Nghe (45%)"], ans: 3, exp: "Tỷ lệ giao tiếp hàng ngày: Nghe (45%) > Nói (30%) > Đọc (16%) > Viết (9%)." },
+      { id: 209, ch: 2, tag: "process", q: "Các từ viết tắt của phương pháp đọc hiệu quả SQ3R (do Francis Pleasant Robinson giới thiệu năm 1946) gồm những bước nào theo đúng thứ tự?", options: ["Study - Question - Read - Remember - Review", "Survey - Question - Read - Recite - Review", "Search - Query - Read - Repeat - Result", "Summary - Question - Read - Record - Examine"], ans: 1, exp: "SQ3R = Survey (Khảo sát) → Question (Đặt câu hỏi 5W3H) → Read (Đọc) → Recite (Thuật lại) → Review (Ôn tập)." },
+      { id: 210, ch: 2, tag: "process", q: "Các chữ cái trong tên phương pháp học tập A.S.P.I.R.E (J.R Hayes, 1989) đại diện cho các từ nào?", options: ["Attitude, Select, Put together, Inspect, Reconsider, Evaluate", "Action, Study, Practice, Inspect, Read, Examination", "Aim, Schedule, Prepare, Inform, Review, Excel", "Ability, Skill, Passion, Interest, Result, Effort"], ans: 0, exp: "A.S.P.I.R.E = Attitude → Select → Put together → Inspect → Reconsider → Evaluate." },
+      { id: 211, ch: 2, tag: "process", q: "Quy trình ghi nhớ từ khóa gồm 5 bước, trong đó bước thứ 3 và bước thứ 5 yêu cầu điều gì?", options: ["B3: Chép 100 lần; B5: Thi thử", "B3: Liên kết thành câu chuyện hài hước/nghịch lý; B5: Ôn lại ít nhất 3 lần", "B3: Vẽ sơ đồ; B5: Đổi câu chuyện mới", "B3: Đọc to; B5: Viết luận"], ans: 1, exp: "5 bước nhớ từ khóa: 1. Xác định từ khóa → 2. Chuyển thành hình ảnh → 3. Kết hợp thành câu chuyện hài hước/nghịch lý → 4. Vẽ ra giấy → 5. Ôn lại ít nhất 3 lần." },
+      { id: 212, ch: 2, tag: "concept", q: "Theo mô hình Sức mạnh của niềm tin (Hình 2.4 trong giáo trình), sự khác biệt giữa người thành công và kẻ thất bại là gì?", options: ["Người thành công tận dụng được 99% khả năng bản thân, kẻ thất bại tận dụng 0% khả năng", "Người thành công thông minh bẩm sinh hơn", "Người thành công không bao giờ gặp khó khăn", "Kẻ thất bại không bao giờ đi học"], ans: 0, exp: "Niềm tin giúp người thành công khai thác 99% khả năng, còn niềm tin tiêu cực khiến kẻ thất bại dùng 0% khả năng." },
+
+      // ==================== CHƯƠNG 3 (12 CÂU) ====================
+      { id: 301, ch: 3, tag: "process", q: "Thứ tự đúng của 5 bước lập kế hoạch cho dự án trong Chương 3 là gì?", options: ["Thông tin chung → Cột mốc → Danh sách công việc → Thời gian → Tổ chức công việc", "Thông tin chung → Danh sách công việc → Xác định cột mốc → Xác định thời gian → Tổ chức các công việc", "Danh sách công việc → Thông tin chung → Thời gian → Cột mốc → Tổ chức công việc", "Thông tin chung → Thời gian → Danh sách công việc → Cột mốc → Tổ chức công việc"], ans: 1, exp: "B1: Thiết lập thông tin chung → B2: Lập danh sách công việc → B3: Xác định các cột mốc → B4: Xác định thời gian từng công việc → B5: Tổ chức các công việc." },
+      { id: 302, ch: 3, tag: "process", q: "Việc phân bổ công việc cho các thành viên trong dự án của sinh viên nên được thực hiện vào lúc nào?", options: ["Trước khi thiết lập thông tin chung", "Sau khi đã vạch ra toàn bộ công việc của dự án", "Sau khi vẽ xong sơ đồ Gantt", "Ngay buổi họp đầu tiên trước khi có danh sách việc"], ans: 1, exp: "Chỉ phân bổ công việc cho từng thành viên SAU KHI đã vạch ra toàn bộ danh sách công việc (WBS) của dự án." },
+      { id: 303, ch: 3, tag: "number", q: "Để tránh vỡ kế hoạch do giao hàng trễ hoặc lỗi chất lượng, lời khuyên khi đặt hàng vật tư trong dự án là nên đặt nhận hàng sớm hơn thời điểm cần dùng bao lâu?", options: ["Sớm hơn 1 ngày", "Sớm hơn 3 ngày", "Sớm hơn khoảng 1 tuần", "Sớm hơn 1 tháng"], ans: 2, exp: "Nên đặt kế hoạch nhận hàng sớm hơn thời điểm cần dùng khoảng 1 tuần làm thời gian dự trữ." },
+      { id: 304, ch: 3, tag: "number", q: "Sơ đồ Gantt do ai phát triển và vào thời gian nào?", options: ["Henry Gantt, năm 1910", "Henry Gantt, những năm 1950", "Hải quân Mỹ, năm 1910", "Microsoft, năm 1995"], ans: 0, exp: "Sơ đồ Gantt do Henry Gantt phát triển năm 1910; còn sơ đồ PERT do Hải quân Mỹ phát triển thập niên 1950 cho dự án tên lửa Polaris." },
+      { id: 305, ch: 3, tag: "number", q: "Một dự án có hai nhánh công việc: nhánh 1 tổng thời gian 5 ngày, nhánh 2 tổng thời gian 8 ngày. Nếu một công việc trên nhánh 2 (đường găng) bị trễ 2 ngày thì dự án hoàn thành trong bao lâu?", options: ["8 ngày", "10 ngày", "7 ngày", "13 ngày"], ans: 1, exp: "Nhánh 2 (8 ngày) có tổng thời gian lớn nhất nên là Đường găng (Critical Path). Công việc trên đường găng trễ 2 ngày làm toàn bộ dự án trễ đúng 2 ngày (8 + 2 = 10 ngày)." },
+      { id: 306, ch: 3, tag: "concept", q: "Nhược điểm lớn nhất của sơ đồ Gantt khi quản lý các dự án phức tạp là gì?", options: ["Quá phức tạp và khó vẽ", "Không thể hiện được thời gian bắt đầu và kết thúc", "Không thấy rõ mối quan hệ phụ thuộc phức tạp giữa các công việc", "Chỉ dùng được cho dự án triệu đô"], ans: 2, exp: "Gantt trực quan tiến độ theo thời gian nhưng không thấy rõ mối quan hệ phụ thuộc phức tạp giữa các công việc (khắc phục bằng cách kết hợp PERT + Gantt)." },
+      { id: 307, ch: 3, tag: "concept", q: "Khi vẽ bằng tay một biểu đồ PERT, mỗi công việc được đại diện bởi hình nào?", options: ["Hình tròn", "Mũi tên", "Hình tam giác", "Khung hình chữ nhật có mô tả công việc ngắn gọn"], ans: 3, exp: "Trong biểu đồ PERT vẽ tay, công việc là khung hình chữ nhật có mô tả ngắn gọn, còn mũi tên thể hiện trình tự/liên kết." },
+      { id: 308, ch: 3, tag: "concept", q: "Kỹ thuật 'Gối đầu công việc' (Fast Tracking) trong quản lý tiến độ khác với 'Nén tiến độ' (Crashing) ở điểm nào?", options: ["Fast Tracking cho phép các công việc vốn làm tuần tự được thực hiện song song một phần; Crashing bổ sung thêm nguồn lực vào đường găng", "Fast Tracking cắt bỏ công việc; Crashing dời ngày nộp", "Fast Tracking tăng ngân sách; Crashing giảm nhân sự", "Hai khái niệm hoàn toàn giống nhau"], ans: 0, exp: "Fast Tracking = làm song song các việc vốn tuần tự; Crashing = đổ thêm nguồn lực (nhân lực, kinh phí, thiết bị) vào công việc trên đường găng." },
+      { id: 309, ch: 3, tag: "concept", q: "Sau khi 'Sơn tường' xong phải chờ 1 ngày cho sơn khô rồi mới 'Lắp ổ điện'. Khoảng thời gian 1 ngày chờ đợi bắt buộc này được gọi là gì?", options: ["Lead time (Thời gian bắt đầu sớm)", "Lag time (Độ trễ / Thời gian trễ)", "Free Float (Thời gian dự trữ tự do)", "Scope Creep (Phình phạm vi)"], ans: 1, exp: "Thời gian chờ bắt buộc giữa công việc trước và sau (như chờ sơn khô, bê tông đông cứng) gọi là Lag time." },
+      { id: 310, ch: 3, tag: "concept", q: "Trong ma trận phân định trách nhiệm RACI, chữ cái R (Responsible) đại diện cho ai?", options: ["Người duyệt chi ngân sách", "Người trực tiếp bắt tay vào thực hiện để hoàn thành công việc được giao", "Người chỉ nhận thông báo khi xong việc", "Người đứng ra giải trình cuối cùng"], ans: 1, exp: "R = Responsible (người trực tiếp thực hiện); A = Accountable (người chịu trách nhiệm giải trình/phê duyệt cuối); C = Consulted; I = Informed." },
+      { id: 311, ch: 3, tag: "concept", q: "Hiện tượng 'Phình phạm vi' (Scope Creep) trong quá trình thực hiện dự án được hiểu là gì?", options: ["Dự án hoàn thành sớm hơn dự kiến", "Quy mô hoặc yêu cầu công việc liên tục phát sinh thêm ngoài kế hoạch mà không kiểm soát hay điều chỉnh thời gian, tài nguyên", "Ngân sách thực tế thấp hơn dự trù", "Cắt giảm bớt thành viên nhóm"], ans: 1, exp: "Scope Creep là việc phát sinh thêm yêu cầu/công việc ngoài kế hoạch ban đầu mà không điều chỉnh tiến độ và nguồn lực tương ứng." },
+      { id: 312, ch: 3, tag: "concept", q: "Trong phần mềm Microsoft Project, khi một tài nguyên bị gắn cờ 'Overallocated', điều đó cảnh báo điều gì?", options: ["Tài nguyên đã bị xóa", "Vượt ngân sách tài chính", "Thành viên hoặc thiết bị bị xếp lịch vượt quá năng lực làm việc tối đa trong một khoảng thời gian (VD: làm 2 việc full-time cùng lúc)", "Dự án đã hoàn thành"], ans: 2, exp: "Resource Overallocation (Overallocated) cảnh báo nhân sự/thiết bị bị giao việc chồng chéo vượt quá công suất tối đa." },
+
+      // ==================== CHƯƠNG 4 (12 CÂU) ====================
+      { id: 401, ch: 4, tag: "process", q: "Trong quy trình thiết kế kỹ thuật 10 giai đoạn, thứ tự chuẩn từ Giai đoạn 1 đến Giai đoạn 5 là gì?", options: ["Xác định tiêu chí → Xác định vấn đề → Thu thập dữ liệu → Đề xuất ý tưởng → Thiết kế sơ bộ", "Xác định vấn đề → Xác định mục tiêu, tiêu chí → Tìm kiếm & thu thập dữ liệu → Đề xuất ý tưởng → Phân tích & thiết kế sơ bộ", "Xác định vấn đề → Thu thập dữ liệu → Đề xuất ý tưởng → Xác định tiêu chí → Thiết kế sơ bộ", "Thu thập dữ liệu → Xác định vấn đề → Xác định tiêu chí → Đề xuất ý tưởng → Thiết kế sơ bộ"], ans: 1, exp: "GĐ1: Xác định vấn đề → GĐ2: Xác định mục tiêu, tiêu chí → GĐ3: Tìm kiếm & thu thập dữ liệu → GĐ4: Đề xuất ý tưởng → GĐ5: Phân tích & thiết kế sơ bộ." },
+      { id: 402, ch: 4, tag: "process", q: "Trong quy trình thiết kế kỹ thuật 10 giai đoạn, thứ tự chuẩn từ Giai đoạn 6 đến Giai đoạn 10 là gì?", options: ["Chế tạo mô hình thử nghiệm → Ra quyết định chế tạo → Báo cáo, trao đổi thông tin → Đưa sản phẩm ra thị trường → Kiểm tra, đánh giá sau bán", "Ra quyết định chế tạo → Chế tạo mô hình thử nghiệm → Báo cáo kỹ thuật → Đưa ra thị trường → Đánh giá sau bán", "Chế tạo mô hình thử nghiệm → Báo cáo kỹ thuật → Ra quyết định chế tạo → Đưa ra thị trường → Đánh giá sau bán", "Báo cáo kỹ thuật → Chế tạo thử nghiệm → Ra quyết định → Đưa ra thị trường → Đánh giá sau bán"], ans: 0, exp: "GĐ6: Chế tạo mô hình thử nghiệm → GĐ7: Ra quyết định chế tạo → GĐ8: Báo cáo, trao đổi thông tin → GĐ9: Đưa sản phẩm ra thị trường → GĐ10: Kiểm tra, đánh giá sau khi bán." },
+      { id: 403, ch: 4, tag: "process", q: "Theo giáo trình Chương 4, giai đoạn nào được xem là quan trọng nhất trong quy trình thiết kế 10 giai đoạn, và giai đoạn nào là 'cơ hội cuối cùng' để sửa đổi/chấm dứt dự án?", options: ["Giai đoạn 1 quan trọng nhất; Giai đoạn 7 là cơ hội cuối", "Giai đoạn 3 (Thu thập dữ liệu) quan trọng nhất; Giai đoạn 9 (Đưa ra thị trường) là cơ hội cuối cùng", "Giai đoạn 4 quan trọng nhất; Giai đoạn 8 là cơ hội cuối", "Giai đoạn 5 quan trọng nhất; Giai đoạn 10 là cơ hội cuối"], ans: 1, exp: "Giai đoạn 3 (Tìm kiếm và thu thập dữ liệu) được xem là quan trọng nhất; Giai đoạn 9 (Đưa sản phẩm ra thị trường) là cơ hội cuối cùng trước khi chi phí tăng vọt." },
+      { id: 404, ch: 4, tag: "process", q: "Trong bảng bộ lọc FRDPARRC dùng để tổ chức ý tưởng hệ thống, các chữ cái FR, DP, A, R, R, C lần lượt đại diện cho yếu tố nào?", options: ["Functional Requirements, Design Parameters, Analysis, References, Risk, Countermeasures", "Financial Resources, Data Processing, Action, Report, Review, Cost", "Final Report, Development Plan, Application, Result, Rating, Control", "Fast Response, Digital Product, Automation, Research, Ratio, Check"], ans: 0, exp: "FR (Yêu cầu chức năng) – DP (Thông số thiết kế) – A (Phân tích) – R (Tài liệu tham khảo) – R (Rủi ro) – C (Biện pháp khắc phục)." },
+      { id: 405, ch: 4, tag: "number", q: "Theo phương pháp sáng tạo nhóm 6-3-5 ở Giai đoạn 4, 6 người tham gia viết 3 ý tưởng và chuyền qua 5 lượt có thể tạo ra tối đa bao nhiêu ý tưởng?", options: ["18 ý tưởng", "54 ý tưởng", "90 ý tưởng", "108 ý tưởng"], ans: 3, exp: "6 người × 3 ý tưởng/lượt × 6 vòng (1 vòng đầu + 5 lượt chuyền) = tối đa 108 ý tưởng." },
+      { id: 406, ch: 4, tag: "number", q: "Sau khi sàng lọc và phân tích ở Giai đoạn 5, danh sách các phương án thiết kế dự kiến thu hẹp còn lại khoảng bao nhiêu lựa chọn?", options: ["1 đến 2 lựa chọn", "3 đến 5 lựa chọn", "8 đến 10 lựa chọn", "15 đến 20 lựa chọn"], ans: 1, exp: "Giai đoạn 5 thu hẹp các ý tưởng xuống còn 3 đến 5 lựa chọn khả thi nhất để chuyển sang chế tạo thử nghiệm." },
+      { id: 407, ch: 4, tag: "number", q: "Trong ví dụ áp dụng 10 giai đoạn thiết kế cho hệ thống an ninh máy ATM (Công ty ABC), tiêu chí nào có trọng số cao nhất và phương án nào được chọn ở Giai đoạn 7?", options: ["Chi phí (25%) – Phương án 4 (Giọng nói, 81 điểm)", "Sử dụng tiện lợi (20%) – Phương án 6 (Vân tay, 84 điểm)", "Độ tin cậy (25%) – Phương án 9 (Nhận dạng võng mạc, 96 điểm)", "An ninh (30%) – Phương án 1 (Mã PIN, 90 điểm)"], ans: 2, exp: "Theo Bảng 4.4 ví dụ ATM: Độ tin cậy có trọng số cao nhất (25%), và Phương án 9 – Nhận dạng võng mạc đạt 96/100 điểm nên được chọn (PA 6 vân tay 84đ, PA 4 giọng nói 81đ)." },
+      { id: 408, ch: 4, tag: "number", q: "Trong sơ đồ nhánh cây trọng số cho thiết bị chỉnh dây đàn guitar (Hình 4.5), nếu chỉ tiêu 'Hiệu quả cho người mới tập chơi' có trọng số 0.4 và chỉ tiêu thành phần 'Nhanh' chiếm 0.3 trong đó, trọng số kết hợp của chỉ tiêu 'Nhanh' là bao nhiêu?", options: ["0.12", "0.70", "0.10", "0.34"], ans: 0, exp: "Trọng số kết hợp = 0.4 × 0.3 = 0.12." },
+      { id: 409, ch: 4, tag: "number", q: "Thảm họa tổn thất 125 triệu USD của tàu vũ trụ Mars Climate Orbiter (NASA) vào năm 1999 do sai lầm kỹ thuật nào gây ra?", options: ["Va chạm rác vũ trụ", "Nhầm lẫn đơn vị tính toán giữa hệ Anh (pound) và hệ mét (Newton)", "Hết nhiên liệu do rò rỉ", "Lỗi pin mặt trời"], ans: 1, exp: "Mars Climate Orbiter (1999) mất 125 triệu USD do đội ngũ kỹ sư nhầm lẫn đơn vị lực hệ Anh (pound-force) và hệ mét (Newton)." },
+      { id: 410, ch: 4, tag: "concept", q: "Sự khác biệt giữa 'Thiết kế mới' (New design), 'Thiết kế hiệu chỉnh' (Redesign) và 'Thiết kế thông thường' (Routine design) là gì?", options: ["Thiết kế mới tạo sản phẩm chưa từng có (VD: iPod); Thiết kế hiệu chỉnh cải tiến thiết kế hiện có bằng nguyên lý/vật liệu khác; Thiết kế thông thường mở rộng/thu hẹp dựa trên thông số tương tự", "Ba khái niệm hoàn toàn giống nhau", "Thiết kế thông thường luôn tốn nhiều thời gian nhất", "Thiết kế hiệu chỉnh không được đổi vật liệu"], ans: 0, exp: "Phân biệt rõ: Mới (chưa từng có) – Hiệu chỉnh (đổi nguyên lý/vật liệu/quy trình) – Thông thường (thu phóng dựa trên thông số tương tự)." },
+      { id: 411, ch: 4, tag: "concept", q: "Trong phân loại các yêu cầu thiết kế kỹ thuật, sự khác biệt giữa 'Ràng buộc bắt buộc' và 'Tiêu chí mong muốn' là gì?", options: ["Ràng buộc bắt buộc là điều kiện tối thiểu phải thỏa mãn (không đạt bị loại ngay); Tiêu chí mong muốn dùng để chấm điểm so sánh giữa các phương án đạt chuẩn", "Ràng buộc bắt buộc có thể bỏ qua", "Tiêu chí mong muốn phải đạt 100%", "Chỉ áp dụng cho chi phí"], ans: 0, exp: "Ràng buộc (Constraints) là điều kiện Pass/Fail; Tiêu chí (Criteria) dùng để gán trọng số và chấm điểm so sánh." },
+      { id: 412, ch: 4, tag: "concept", q: "Nguyên nhân kỹ thuật chính dẫn đến thảm họa sụp đổ cầu treo Tacoma-Narrows vào năm 1940 là gì?", options: ["Xe tải quá tải trọng", "Kỹ sư bỏ qua trọng lượng đường và hệ thống đỡ liên quan đến hiện tượng dao động khí động đàn hồi theo phương ngang và thẳng đứng", "Động đất mạnh bất ngờ", "Bê tông đông cứng kém"], ans: 1, exp: "Cầu Tacoma-Narrows (1940) sập do bỏ qua hiện tượng dao động khí động đàn hồi dưới tác động của gió." },
+
+      // ==================== CHƯƠNG 5 (12 CÂU) ====================
+      { id: 501, ch: 5, tag: "number", q: "Đâu là tập hợp gồm toàn bộ 7 đơn vị cơ bản của hệ đơn vị quốc tế SI?", options: ["Mét (m), kilôgam (kg), giây (s), ampe (A), kelvin (K), mol (mol), candela (cd)", "Mét (m), gam (g), giây (s), ampe (A), độ Celsius (°C), mol (mol), candela (cd)", "Mét (m), kilôgam (kg), phút (min), ampe (A), kelvin (K), lít (L), candela (cd)", "Mét (m), kilôgam (kg), giây (s), vôn (V), kelvin (K), mol (mol), candela (cd)"], ans: 0, exp: "Bẫy kinh điển: Khối lượng là kg (không phải g), Nhiệt độ nhiệt động học là Kelvin K (không phải °C), Dòng điện là A (không phải V)." },
+      { id: 502, ch: 5, tag: "number", q: "Theo quy tắc biểu diễn đơn vị kỹ thuật hệ SI, cách viết nào sau đây là ĐÚNG?", options: ["20Kg và mK/W", "20 kg và m·K/W", "20kg và m/giây", "20 kgs và 15 ° C"], ans: 1, exp: "Số và đơn vị cách 1 khoảng trống (20 kg), kg viết thường, phép nhân dùng dấu chấm (m·K/W để tránh nhầm milikelvin), độ Celsius viết liền (15°C)." },
+      { id: 503, ch: 5, tag: "number", q: "Một thanh ống thép dài 15 ft 6 in. Biết 1 ft = 0,3048 m và 1 in = 2,54 cm, chiều dài của thanh ống theo mét là bao nhiêu?", options: ["4,6320 m", "4,7244 m", "4,7549 m", "4,8768 m"], ans: 1, exp: "6 in = 0,5 ft → Tổng chiều dài = 15,5 ft × 0,3048 m/ft = 4,7244 m." },
+      { id: 504, ch: 5, tag: "number", q: "Một máy bơm có công suất 15 hp (hệ Anh). Biết 1 hp = 745,7 W, công suất của máy bơm theo kW là bao nhiêu?", options: ["11,03 kW", "11,19 kW", "49,71 kW", "111,86 kW"], ans: 1, exp: "15 × 745,7 W = 11 185,5 W ≈ 11,19 kW (tránh nhầm với mã lực hệ mét 735,5 W = 11,03 kW)." },
+      { id: 505, ch: 5, tag: "number", q: "Một kiện hàng nhập khẩu có khối lượng 20 pound (lb). Biết 1 lb = 0,4535924 kg, khối lượng này tương đương bao nhiêu kg (làm tròn 1 chữ số thập phân)?", options: ["9,1 kg", "44,1 kg", "8,5 kg", "10,0 kg"], ans: 0, exp: "20 × 0,4535924 ≈ 9,07 kg → làm tròn 9,1 kg." },
+      { id: 506, ch: 5, tag: "number", q: "Nếu một đồng hồ áp suất khí nén hiển thị 29 PSI, giá trị này tương đương khoảng bao nhiêu Bar (biết 1 Bar ≈ 14,5 PSI)?", options: ["1 Bar", "2 Bar", "5 Bar", "14,5 Bar"], ans: 1, exp: "29 PSI / 14,5 PSI/Bar = 2 Bar. Ngoài ra nhớ 1 atm = 101 325 Pa." },
+      { id: 507, ch: 5, tag: "number", q: "Một thửa ruộng ở Bắc Bộ có diện tích 3 mẫu 5 sào (1 mẫu = 10 sào = 3 600 m²). Diện tích thửa ruộng theo m² là bao nhiêu?", options: ["10 800 m²", "12 600 m²", "14 400 m²", "17 498 m²"], ans: 1, exp: "3 mẫu 5 sào = 3,5 mẫu × 3 600 m² = 12 600 m²." },
+      { id: 508, ch: 5, tag: "number", q: "Khối lượng riêng của nhôm là 2,7 g/cm³ và vận tốc xe là 36 km/h. Khi đổi sang đơn vị chuẩn SI (kg/m³ và m/s), hai giá trị này lần lượt là:", options: ["270 kg/m³ và 10 m/s", "2 700 kg/m³ và 10 m/s", "2 700 kg/m³ và 129,6 m/s", "27 000 kg/m³ và 5 m/s"], ans: 1, exp: "Nhân 1000 để đổi g/cm³ → kg/m³ (2 700 kg/m³); chia 3,6 để đổi km/h → m/s (36 / 3,6 = 10 m/s)." },
+      { id: 509, ch: 5, tag: "number", q: "Một lò xo có độ cứng k = 0,54 N/mm bị biến dạng x = 18 mm. Một quyển sách nặng 20 N đặt trên bàn có hệ số ma sát tĩnh 0,6. Độ lớn lực đàn hồi và lực ma sát tĩnh cực đại lần lượt là:", options: ["9,72 N và 12 N", "30 N và 33,3 N", "18,54 N và 12 N", "9,72 N và 20 N"], ans: 0, exp: "F_đh = k·x = 0,54 × 18 = 9,72 N; F_ms max = μ_s·N = 0,6 × 20 = 12 N." },
+      { id: 510, ch: 5, tag: "number", q: "Theo bảng quy đổi đơn vị độ dài trong giáo trình, 1 hải lý (nautical mile) và 1 yard (yd) lần lượt bằng bao nhiêu mét?", options: ["1 609,344 m và 0,3048 m", "1 852 m và 0,9144 m", "1 852 m và 0,3048 m", "2 540 m và 0,9144 m"], ans: 1, exp: "1 hải lý = 1 852 m (còn 1 dặm bộ = 1 609,344 m); 1 yard = 0,9144 m (còn 1 foot = 0,3048 m)." },
+      { id: 511, ch: 5, tag: "concept", q: "Điều kiện cân bằng của một vật chịu hệ lực trong không gian ba chiều được biểu diễn đầy đủ bằng bao nhiêu phương trình?", options: ["3 phương trình lực", "3 phương trình mômen", "6 phương trình (3 phương trình lực và 3 phương trình mômen đều bằng 0)", "2 phương trình tổng hợp"], ans: 2, exp: "Trong không gian 3D (x, y, z), cân bằng tĩnh đòi hỏi ΣFx=0, ΣFy=0, ΣFz=0 và ΣMx=0, ΣMy=0, ΣMz=0 (tổng 6 phương trình)." },
+      { id: 512, ch: 5, tag: "concept", q: "Động học (Kinematics), Động lực học (Dynamics) và Tĩnh học (Statics) khác nhau ở điểm nào?", options: ["Động học mô tả chuyển động (vị trí, vận tốc, gia tốc) không xét lực; Động lực học xét nguyên nhân/lực gây chuyển động; Tĩnh học xét hệ cân bằng cơ học", "Động học xét nhiệt độ; Động lực học xét điện tích", "Tĩnh học xét vật chuyển động nhanh dần", "Ba nhánh nghiên cứu cùng một đối tượng"], ans: 0, exp: "Kinematics = hình học chuyển động (không xét lực); Dynamics = lực & chuyển động (3 định luật Newton); Statics = cân bằng tĩnh." },
+
+      // ==================== CHƯƠNG 6 (12 CÂU) ====================
+      { id: 601, ch: 6, tag: "process", q: "Theo mô hình của Bruce Tuckman, thứ tự đúng của 5 giai đoạn phát triển nhóm là gì?", options: ["Forming → Storming → Norming → Performing → Adjourning", "Storming → Forming → Norming → Performing → Adjourning", "Forming → Norming → Storming → Performing → Adjourning", "Norming → Forming → Storming → Performing → Adjourning"], ans: 0, exp: "Tuckman 5 giai đoạn: Forming (Hình thành) → Storming (Bão tố) → Norming (Ổn định) → Performing (Hiệu suất cao) → Adjourning (Kết thúc/Rã nhóm)." },
+      { id: 602, ch: 6, tag: "process", q: "Trong vòng lặp quản lý tiến độ PDCA của nhóm kỹ thuật, công việc nào tương ứng với từng chữ cái P - D - C - A?", options: ["P: Lập kế hoạch/chia WBS → D: Thực thi (hàn mạch, code) → C: Người phản biện kiểm tra chất lượng → A: Chỉnh sửa lỗi/chuẩn hóa", "P: Phản biện → D: Dự toán → C: Chạy thử → A: Ấn định điểm", "P: Phân công → D: Đánh giá → C: Chỉnh sửa → A: An toàn", "P: Lập kế hoạch → D: Kiểm tra → C: Thực thi → A: Nộp bài"], ans: 0, exp: "Plan (Lập kế hoạch, WBS) → Do (Thực thi) → Check (Người phản biện kiểm tra bản nháp) → Act (Chỉnh sửa lỗi, tối ưu, chuẩn hóa)." },
+      { id: 603, ch: 6, tag: "concept", q: "Nguyên lý hiệp đồng (Synergy) trong làm việc nhóm được biểu diễn bằng công thức và ý nghĩa nào?", options: ["1 + 1 = 2 (cộng dồn cơ học)", "1 + 1 > 2 (kiến thức, kỹ năng của người này bù đắp trực tiếp cho 'điểm mù' của người kia)", "1 + 1 < 2 (giảm năng suất do tranh cãi)", "1 + 1 = 0 (triệt tiêu lẫn nhau)"], ans: 1, exp: "Synergy: 1 + 1 > 2 nhờ sự cộng hưởng và bù đắp trực tiếp cho 'điểm mù' của từng cá nhân." },
+      { id: 604, ch: 6, tag: "concept", q: "Sự khác biệt cốt lõi giữa một 'Nhóm' (Team) và một 'Tập thể' (Group) là gì?", options: ["Nhóm đông người hơn tập thể", "Nhóm có chung một mục tiêu duy nhất, phụ thuộc lẫn nhau và cùng chia sẻ trách nhiệm kết quả; Tập thể mạnh ai nấy làm, không ràng buộc kết quả", "Tập thể có trưởng nhóm còn nhóm thì không", "Không có sự khác biệt"], ans: 1, exp: "5 sinh viên ngồi chung phòng máy làm 5 bài khác nhau là Tập thể; cùng chung 1 mục tiêu và cùng chịu trách nhiệm là Nhóm." },
+      { id: 605, ch: 6, tag: "concept", q: "Tình huống: A và B cãi nhau gay gắt về chọn vi điều khiển, sau đó cả hai lắng nghe và phối hợp ý tưởng của nhau tạo ra thiết kế mới tốt hơn hẳn. Đây là chiến lược giải quyết xung đột nào?", options: ["Thỏa hiệp (Compromising)", "Nhượng bộ (Accommodating)", "Hợp tác (Collaborating / Win-Win)", "Trốn tránh (Avoiding)"], ans: 2, exp: "Hợp tác (Collaborating) là lắng nghe, tôn trọng khác biệt để tạo giải pháp Win-Win tốt hơn ý tưởng ban đầu (tốn công sức nhất nhưng tốt nhất cho vấn đề quan trọng)." },
+      { id: 606, ch: 6, tag: "concept", q: "Hiện tượng 'Tư duy nhóm' (Groupthink) là một nguy cơ nguy hiểm trong ra quyết định nhóm vì lý do gì?", options: ["Các thành viên cãi nhau quá nhiều", "Áp lực đồng điệu khiến các thành viên ngại phản biện, chấp nhận quyết định sai lầm mà không phân tích rủi ro", "Trưởng nhóm không tham gia họp", "Nhóm thiếu thông tin kỹ thuật"], ans: 1, exp: "Groupthink là khi cả nhóm hùa theo số đông vì ngại va chạm, triệt tiêu tư duy phản biện dẫn đến quyết định sai lầm." },
+      { id: 607, ch: 6, tag: "concept", q: "Hiện tượng 'Ỷ lại tập thể' (Social Loafing / Free-rider) trong làm việc nhóm là gì?", options: ["Cá nhân nỗ lực hơn khi làm nhóm", "Cá nhân giảm bớt nỗ lực vì nghĩ rằng người khác trong nhóm sẽ làm thay", "Nhóm làm việc quá sức", "Nhóm hoàn thành sớm hạn"], ans: 1, exp: "Social Loafing (kẻ ăn bám / free-rider) là giảm nỗ lực cá nhân khi làm việc chung." },
+      { id: 608, ch: 6, tag: "concept", q: "Trong nhóm kỹ thuật, ai là người quản lý luồng thông tin, ghi chép biên bản cuộc họp và quản lý kho lưu trữ chung trên Drive để tránh dùng nhầm file cũ?", options: ["Trưởng nhóm", "Thư ký", "Người phản biện", "Phụ trách chuyên môn"], ans: 1, exp: "Thư ký quản lý toàn bộ luồng thông tin, biên bản họp (chốt ai nhận việc gì, deadline nào) và đồng bộ file trên Drive." },
+      { id: 609, ch: 6, tag: "concept", q: "Khi một nhóm kỹ thuật bỏ qua giai đoạn Storming hoặc không xử lý triệt để xung đột thì thường dẫn đến rủi ro gì?", options: ["Nhóm đạt hiệu quả cao hơn", "Mâu thuẫn ngầm tích tụ, bùng phát muộn ở giai đoạn cuối gây hỏng dự án", "Dự án hoàn thành trước hạn", "Không gây ảnh hưởng gì"], ans: 1, exp: "Giai đoạn Storming gần như nhóm nào cũng phải trải qua; né tránh xung đột sẽ làm mâu thuẫn bùng phát ở giai đoạn cuối." },
+      { id: 610, ch: 6, tag: "concept", q: "Mô hình Lãnh đạo Tình huống (Situational Leadership - Hersey & Blanchard) khuyên người trưởng nhóm nên làm gì?", options: ["Chỉ áp dụng duy nhất một phong cách lãnh đạo cứng rắn", "Linh hoạt điều chỉnh phong cách lãnh đạo dựa trên mức độ sẵn sàng (năng lực & cam kết) của thành viên", "Đổi trưởng nhóm mỗi tuần", "Để thành viên tự do hoàn toàn"], ans: 1, exp: "Hersey & Blanchard nhấn mạnh điều chỉnh phong cách lãnh đạo linh hoạt theo năng lực và mức độ cam kết của từng thành viên." },
+      { id: 611, ch: 6, tag: "concept", q: "Mô hình tổ chức Ma trận (Matrix Organization) kết hợp giữa hai yếu tố quản lý nào?", options: ["Quản lý theo địa lý và độ tuổi", "Quản lý theo chức năng chuyên môn và quản lý theo dự án", "Quản lý nhà nước và tư nhân", "Quản lý trực tiếp và trực tuyến"], ans: 1, exp: "Tổ chức Ma trận kết hợp quản lý theo phòng ban chức năng chuyên môn (Cơ khí, Điện, IT) và quản lý theo dự án." },
+      { id: 612, ch: 6, tag: "concept", q: "Hoạt động 'Giám sát chéo' (Peer-review) trong nhóm kỹ thuật giúp phát hiện lỗi gì trước khi quá muộn?", options: ["Lỗi trang phục khi thuyết trình", "Lỗi logic, sai số liệu hoặc điểm bất hợp lý trong thiết kế/code", "Lỗi chính tả tiêu đề", "Lỗi kết nối mạng"], ans: 1, exp: "Góc nhìn của người thứ hai (Peer-review) dễ dàng phát hiện lỗi logic, sai số liệu và điểm bất hợp lý mà người làm dễ bỏ sót." },
+
+      // ==================== CHƯƠNG 7 (12 CÂU) ====================
+      { id: 701, ch: 7, tag: "process", q: "Quy trình giải quyết vấn đề của người kỹ sư (Mục 7.2) gồm 5 bước theo đúng thứ tự nào?", options: ["Tìm giải pháp → Nhận diện vấn đề → Xác định nguyên nhân → Ra quyết định → Kiên trì thực hiện", "Nhận diện đúng vấn đề → Xác định nguyên nhân → Tìm giải pháp → Ra quyết định → Kiên trì thực hiện", "Xác định nguyên nhân → Nhận diện vấn đề → Ra quyết định → Tìm giải pháp → Kiên trì thực hiện", "Nhận diện vấn đề → Ra quyết định → Tìm giải pháp → Xác định nguyên nhân → Kiên trì thực hiện"], ans: 1, exp: "5 bước kỹ sư: 1. Nhận diện đúng vấn đề → 2. Xác định nguyên nhân → 3. Tìm giải pháp → 4. Ra quyết định → 5. Kiên trì thực hiện đến khi đạt kết quả." },
+      { id: 702, ch: 7, tag: "process", q: "Mô hình giải quyết vấn đề sáng tạo Osborn–Parnes gồm 6 bước theo đúng thứ tự nào?", options: ["Tìm mục tiêu → Tìm dữ liệu → Tìm vấn đề → Tìm ý tưởng → Đánh giá ý tưởng → Thực hiện ý tưởng", "Tìm vấn đề → Tìm mục tiêu → Tìm ý tưởng → Tìm dữ liệu → Đánh giá → Thực hiện", "Tìm dữ liệu → Tìm vấn đề → Tìm mục tiêu → Tìm ý tưởng → Thực hiện → Đánh giá", "Tìm mục tiêu → Tìm vấn đề → Tìm dữ liệu → Đánh giá → Tìm ý tưởng → Thực hiện"], ans: 0, exp: "6 bước Osborn–Parnes: 1. Tìm kiếm mục tiêu (Mess finding) → 2. Tìm kiếm dữ liệu → 3. Tìm kiếm vấn đề → 4. Tìm kiếm ý tưởng → 5. Đánh giá ý tưởng → 6. Thực hiện ý tưởng." },
+      { id: 703, ch: 7, tag: "number", q: "Phương pháp QFD (Triển khai chức năng chất lượng) do ai phát triển vào năm nào, và đã giúp Toyota đạt kết quả gì?", options: ["Kaoru Ishikawa (1968) – giảm 30% chi phí", "Yoji Akao (1966, Nhật Bản) – giúp Toyota giảm hơn 60% chi phí tung mẫu xe mới và giảm 33% thời gian phát triển sản phẩm", "Henry Gantt (1910) – giảm 50% thời gian", "Edward de Bono (1985) – tăng 60% doanh thu"], ans: 1, exp: "Yoji Akao (1966, Nhật Bản) phát triển QFD (Ngôi nhà chất lượng 9 vùng), giúp Toyota giảm >60% chi phí và 33% thời gian phát triển." },
+      { id: 704, ch: 7, tag: "number", q: "Trong vùng 3 (ma trận mối quan hệ) của Ngôi nhà chất lượng QFD, các giá trị nào được dùng để biểu thị quan hệ chặt chẽ, vừa phải, kém và không có quan hệ?", options: ["10, 5, 1 và 0", "9, 3, 1 và ô trống", "5, 3, 1 và 0", "9, 6, 3 và 1"], ans: 1, exp: "Ngôi nhà chất lượng QFD gồm 9 vùng; ma trận mối quan hệ dùng thang điểm 9 (chặt chẽ) – 3 (vừa phải) – 1 (kém/yếu) – ô trống (không quan hệ)." },
+      { id: 705, ch: 7, tag: "number", q: "Theo các chuyên gia trong Chương 7, quy mô nhóm động não (Brainstorming) hiệu quả nhất là bao nhiêu người? Nếu đông hơn thì xử lý thế nào?", options: ["2–3 người; nếu đông hơn thì hủy họp", "6–12 người; nếu trên 12 người thì chia thành các nhóm nhỏ hơn rồi triệu tập lại", "15–20 người; nếu đông hơn thì chỉ cho trưởng nhóm nói", "5–8 người; nếu đông hơn thì bốc thăm"], ans: 1, exp: "Nhóm động não hiệu quả nhất từ 6–12 người (Osborn phổ biến năm 1953 trong cuốn Applied Imagination)." },
+      { id: 706, ch: 7, tag: "number", q: "Khi có nhiều lựa chọn (từ 10 trở lên), giáo trình dùng quy tắc bầu chọn 'một nửa cộng một'. Nếu danh sách có 14 lựa chọn thì mỗi người được chọn bao nhiêu?", options: ["7 lựa chọn", "8 lựa chọn", "9 lựa chọn", "10 lựa chọn"], ans: 1, exp: "Quy tắc 'một nửa cộng một': 14 / 2 + 1 = 8 lựa chọn." },
+      { id: 707, ch: 7, tag: "number", q: "Thời gian dự kiến của một công việc tính theo công thức PERT: T_E = (O + 4M + P) / 6. Nếu O = 2 ngày, M = 4 ngày, P = 12 ngày thì T_E bằng bao nhiêu?", options: ["4 ngày", "5 ngày", "6 ngày", "7 ngày"], ans: 1, exp: "T_E = (2 + 4×4 + 12) / 6 = (2 + 16 + 12) / 6 = 30 / 6 = 5 ngày." },
+      { id: 708, ch: 7, tag: "number", q: "Biểu đồ nhân quả (xương cá) do Kaoru Ishikawa đưa ra năm 1968 dùng bộ thể loại 6M trong chế tạo và 5S trong dịch vụ. Mỗi nhánh chính nên có ít nhất bao nhiêu nhánh nhỏ?", options: ["1 đến 2 nhánh nhỏ", "3 đến 4 nhánh nhỏ", "8 đến 10 nhánh nhỏ", "15 nhánh nhỏ"], ans: 1, exp: "Mỗi nhánh chính của biểu đồ xương cá nên có ít nhất 3 đến 4 nhánh nhỏ và kết hợp '5 câu hỏi tại sao' (5 Whys) để tìm nguyên nhân gốc rễ." },
+      { id: 709, ch: 7, tag: "concept", q: "Trong phương pháp Sáu chiếc mũ tư duy (Edward de Bono), màu mũ nào tương ứng với: (1) Dữ liệu khách quan, (2) Cảm xúc/trực giác, (3) Rủi ro/tiêu cực, (4) Điều phối cuộc họp?", options: ["(1) Trắng, (2) Đỏ, (3) Đen, (4) Xanh dương", "(1) Xanh dương, (2) Vàng, (3) Đen, (4) Trắng", "(1) Trắng, (2) Vàng, (3) Đỏ, (4) Xanh lá", "(1) Xanh lá, (2) Đỏ, (3) Đen, (4) Vàng"], ans: 0, exp: "Trắng = dữ liệu khách quan; Đỏ = cảm xúc/trực giác; Đen = tiêu cực/rủi ro; Vàng = lạc quan/lợi ích; Xanh lá = sáng tạo; Xanh dương = chủ tọa điều phối." },
+      { id: 710, ch: 7, tag: "concept", q: "Biểu đồ tần suất (Histogram) có hai đỉnh (hai mốt) thường là dấu hiệu của điều gì, và trong sản xuất sách khuyên điều tra trước vào yếu tố nào?", options: ["Nguyên nhân phổ biến – điều tra khách hàng", "Sai lệch do nguyên nhân đặc biệt – tập trung điều tra trước vào Máy móc", "Dữ liệu hoàn hảo – điều tra nhà cung cấp", "Lỗi nhập liệu – điều tra kế toán"], ans: 1, exp: "Đường cong hình chuông 1 đỉnh (Gauss) = nguyên nhân phổ biến; 2 đỉnh = nguyên nhân đặc biệt, trong sản xuất nên điều tra trước vào Máy móc." },
+      { id: 711, ch: 7, tag: "concept", q: "Trong biểu đồ tiến trình (Flowchart), hình oval, hình chữ nhật kéo dài và hình thoi lần lượt biểu thị điều gì?", options: ["Oval: Bắt đầu/Kết thúc; Chữ nhật: Bước/Hành động; Thoi: Quyết định", "Oval: Quyết định; Chữ nhật: Kết thúc; Thoi: Bắt đầu", "Oval: Tài liệu; Chữ nhật: Quyết định; Thoi: Hành động", "Cả ba hình dùng thay thế nhau được"], ans: 0, exp: "Oval = Bắt đầu/Kết thúc quá trình; Chữ nhật = Bước thực hiện/hành động; Hình thoi = Điểm quyết định (Yes/No)." },
+      { id: 712, ch: 7, tag: "concept", q: "Trong kỹ thuật sáng tạo SCAMPER, chữ 'S' đại diện cho hành động nào?", options: ["Simplify (Đơn giản hóa)", "Substitute (Thay thế nguyên liệu, nhân sự hoặc quy trình)", "Standardize (Tiêu chuẩn hóa)", "Systematize (Hệ thống hóa)"], ans: 1, exp: "SCAMPER: S = Substitute (Thay thế), C = Combine, A = Adapt, M = Modify, P = Put to another use, E = Eliminate, R = Reverse." },
+
+      // ==================== CHƯƠNG 8 (12 CÂU) ====================
+      { id: 801, ch: 8, tag: "process", q: "Trong quy trình biên soạn tài liệu kỹ thuật gồm 5 bước, thứ tự đúng là gì?", options: ["Lập kế hoạch → Phác thảo → Kiểm tra lại → Biên tập → Soát lỗi", "Lập kế hoạch → Phác thảo → Biên tập → Soát lỗi → Kiểm tra lại", "Phác thảo → Lập kế hoạch → Kiểm tra lại → Biên tập → Soát lỗi", "Lập kế hoạch → Biên tập → Phác thảo → Kiểm tra lại → Soát lỗi"], ans: 0, exp: "5 bước biên soạn tài liệu: 1. Lập kế hoạch → 2. Phác thảo (Drafting) → 3. Kiểm tra lại (Review: Độc giả, Mục đích, Chủ đề) → 4. Biên tập (Editing) → 5. Soát lỗi (Proofreading)." },
+      { id: 802, ch: 8, tag: "process", q: "Khi chuẩn bị một bài thuyết trình kỹ thuật, người trình bày cần thực hiện 5 bước cơ bản nào theo đúng thứ tự?", options: ["Phân tích tình huống nói → Tổ chức và phát triển việc thuyết trình → Chuẩn bị các đối tượng đồ họa → Lựa chọn cách diễn đạt hiệu quả → Trình bày thử", "Làm slide đồ họa → Phân tích tình huống nói → Trình bày thử → Tổ chức nội dung → Diễn đạt", "Tổ chức nội dung → Trình bày thử → Phân tích khán giả → Làm đồ họa → Diễn đạt", "Trình bày thử → Làm slide → Phân tích tình huống → Diễn đạt → Tổ chức"], ans: 0, exp: "5 bước chuẩn bị thuyết trình: Phân tích tình huống nói → Tổ chức & phát triển nội dung → Chuẩn bị đối tượng đồ họa → Lựa chọn cách diễn đạt hiệu quả → Trình bày thử (3 lần)." },
+      { id: 803, ch: 8, tag: "number", q: "Trong quy trình biên soạn tài liệu kỹ thuật, giai đoạn 'Lập kế hoạch' thường chiếm bao nhiêu tổng thời gian viết tài liệu?", options: ["Khoảng 10%", "Khoảng 20%", "Hơn một phần ba (> 1/3) tổng thời gian", "Hơn một nửa (> 50%) tổng thời gian"], ans: 2, exp: "Giai đoạn Lập kế hoạch (phân tích độc giả, mục đích, lập đề cương) chiếm hơn một phần ba (> 1/3) tổng thời gian." },
+      { id: 804, ch: 8, tag: "number", q: "Theo Chương 8, khi thuyết trình thử nên trình bày thử bao nhiêu lần, và kỹ thuật 'Viết tự do' (Freewriting) thực hiện liên tục trong bao nhiêu phút?", options: ["Thử 1 lần; Freewriting 5 phút", "Thử 3 lần; Freewriting 10–15 phút", "Thử 5 lần; Freewriting 30 phút", "Thử 2 lần; Freewriting 60 phút"], ans: 1, exp: "Nên trình bày thử 3 lần; kỹ thuật Freewriting viết liên tục 10–15 phút không giới hạn để nảy sinh ý tưởng." },
+      { id: 805, ch: 8, tag: "number", q: "Tác giả có thể rút ngắn bài viết bao nhiêu phần trăm mà vẫn đảm bảo tính 'Ngắn gọn' (loại bỏ từ thừa), và một bản Thư báo (Memo) tiêu chuẩn khuyến nghị dài bao nhiêu?", options: ["Rút ngắn 10%–20%; Memo dưới 1 trang giấy", "Rút ngắn 50%; Memo từ 3–5 trang", "Rút ngắn 5%; Memo ít nhất 10 trang", "Rút ngắn 30%–40%; Memo không giới hạn"], ans: 0, exp: "Có thể rút ngắn 10%–20% dung lượng bằng cách bỏ cụm từ thừa; Thư báo (Memo) tiêu chuẩn nên ngắn gọn dưới 1 trang giấy." },
+      { id: 806, ch: 8, tag: "number", q: "Theo khảo sát năm 2002 của Plain English Network (Mỹ), bao nhiêu phần trăm người sử dụng lao động đòi hỏi nhân viên phải có kỹ năng giao tiếp tốt để thăng tiến?", options: ["75%", "80%", "90%", "96%"], ans: 3, exp: "Khảo sát năm 2002 của Plain English Network (Mỹ) cho thấy 96% nhà tuyển dụng yêu cầu kỹ năng giao tiếp tốt để thăng tiến." },
+      { id: 807, ch: 8, tag: "number", q: "Một bức thư tiếng Việt dành cho kỹ sư gồm bao nhiêu thành tố chính theo tài liệu, và tài liệu kỹ thuật có bao nhiêu thước đo sự xuất sắc?", options: ["4 thành tố; 6 thước đo", "6 thành tố; 8 thước đo", "5 thành tố; 7 thước đo", "8 thành tố; 10 thước đo"], ans: 1, exp: "Bức thư tiếng Việt gồm 6 thành tố chính; có 8 thước đo sự xuất sắc trong giao tiếp kỹ thuật (quan trọng nhất là Sự trung thực) và 6 đặc điểm chính của tài liệu kỹ thuật." },
+      { id: 808, ch: 8, tag: "concept", q: "Theo tài liệu Chương 8, Việt Nam sử dụng phương pháp chiếu nào trong biểu diễn vuông góc trên bản vẽ kỹ thuật?", options: ["Phương pháp chiếu góc phần tư thứ nhất", "Phương pháp chiếu góc phần tư thứ hai", "Phương pháp chiếu góc phần tư thứ ba", "Phương pháp chiếu góc phần tư thứ tư"], ans: 0, exp: "Việt Nam (theo TCVN/ISO) sử dụng phương pháp chiếu góc phần tư thứ nhất (First-angle projection), khác với Mỹ dùng góc phần tư thứ ba." },
+      { id: 809, ch: 8, tag: "concept", q: "'Soát lỗi' (Proofreading) khác với 'Biên tập' (Editing) ở chỗ nào?", options: ["Soát lỗi kiểm tra để đảm bảo tài liệu được nhập chính xác từng chi tiết nhỏ nhất (chính tả, số liệu, cỡ chữ bản in); Biên tập chỉnh sửa nội dung, văn phong và cấu trúc", "Hai bước hoàn toàn giống nhau", "Soát lỗi là viết thêm ý mới", "Biên tập chỉ làm sau khi in"], ans: 0, exp: "Editing (Biên tập) chỉnh sửa cấu trúc, ngữ pháp, cách dùng từ; Proofreading (Soát lỗi) đọc chậm rãi bản thảo cuối để bắt lỗi chi tiết nhỏ nhất." },
+      { id: 810, ch: 8, tag: "concept", q: "Nếu đối tượng giao tiếp khó đón nhận thông điệp (ví dụ đề xuất tăng ngân sách hoặc báo cáo sự cố), tác giả nên làm gì trước khi đưa ra thông điệp/kết luận?", options: ["Nêu kết luận ngay câu đầu tiên", "Trình bày những bằng chứng, dữ liệu quan trọng trước để thuyết phục rồi mới đưa ra thông điệp", "Lược bỏ dữ liệu bất lợi", "Chỉ dùng hình ảnh"], ans: 1, exp: "Nếu độc giả dễ đón nhận → nêu quan điểm sớm; nếu độc giả khó đón nhận → trình bày bằng chứng quan trọng trước." },
+      { id: 811, ch: 8, tag: "concept", q: "Sự cố nổ tàu con thoi Challenger (1986) một phần do các kỹ sư không thuyết phục được quản lý về rủi ro vòng đệm O-ring qua bản báo cáo. Bài học rút ra về Giao tiếp kỹ thuật là gì?", options: ["Không nên báo cáo lỗi nhỏ", "Dữ liệu kỹ thuật dù chính xác nhưng nếu tổ chức thông tin và trực quan hóa (đồ họa) kém hiệu quả thì không thể cảnh báo và thuyết phục người ra quyết định", "Bản vẽ tay tốt hơn máy tính", "Không cần dùng biểu đồ"], ans: 1, exp: "Cách trình bày, sắp xếp và trực quan hóa dữ liệu kém làm lu mờ cảnh báo kỹ thuật sống còn." },
+      { id: 812, ch: 8, tag: "concept", q: "CAD 3D có làm cho bản vẽ 2D không còn cần thiết trong chế tạo cơ khí hay không?", options: ["Có, mô hình 3D thay thế hoàn toàn 2D", "Không, vì bản vẽ 2D vẫn cần thiết để thể hiện chính xác kích thước, dung sai, ký hiệu và yêu cầu kỹ thuật cho xưởng gia công", "Có, xưởng chỉ cần hình chiếu bung", "Không, vì CAD không xuất được 2D"], ans: 1, exp: "3D giúp hình dung tổng thể nhưng 2D vẫn bắt buộc để ghi đầy đủ kích thước, dung sai và yêu cầu kỹ thuật chế tạo." },
+
+      // ==================== CHƯƠNG 9 (12 CÂU) ====================
+      { id: 901, ch: 9, tag: "process", q: "Để giải quyết một tình huống khó xử về đạo đức và đạo đức nghề nghiệp, cần thực hiện 8 bước theo đúng thứ tự nào?", options: ["Xác định dữ kiện → Việc phải làm → Người liên quan → Giải pháp có thể → Đánh giá từng giải pháp → So sánh lựa chọn → Quyết định → Hành động", "Xác định dữ kiện → Đánh giá giải pháp → Người liên quan → Quyết định → Hành động", "Hành động → Xác định dữ kiện → So sánh → Quyết định", "Người liên quan → Giải pháp → Xác định dữ kiện → Quyết định → Hành động"], ans: 0, exp: "8 bước giải quyết tình huống khó xử đạo đức: 1. Dữ kiện → 2. Việc phải làm → 3. Người liên quan → 4. Giải pháp có thể → 5. Đánh giá từng giải pháp → 6. So sánh lựa chọn → 7. Quyết định → 8. Hành động." },
+      { id: 902, ch: 9, tag: "number", q: "Trong vụ việc Công ty V. xả trộm nước thải ra sông Thị Vải (từ 1994–2008), hàm lượng cyanure và vi sinh vật gây bệnh vượt mức cho phép bao nhiêu lần?", options: ["Cyanure vượt 50 lần, vi sinh vật vượt 1000 lần", "Cyanure vượt 76 lần, vi sinh vật bệnh vượt 1460 lần", "Cyanure vượt 10 lần, vi sinh vật vượt 100 lần", "Cyanure vượt 1460 lần, vi sinh vật vượt 76 lần"], ans: 1, exp: "Con số chính xác trong giáo trình: Cyanure vượt 76 lần, vi sinh vật gây bệnh vượt 1460 lần." },
+      { id: 903, ch: 9, tag: "number", q: "Thảm họa sập cầu Québec xảy ra vào hai năm nào, và lần sập thứ nhất làm thiệt mạng bao nhiêu công nhân?", options: ["Năm 1907 (75 công nhân thiệt mạng) và năm 1916", "Năm 1910 (50 công nhân) và năm 1922", "Năm 1905 (75 công nhân) và năm 1940", "Năm 1916 (75 công nhân) và năm 1922"], ans: 0, exp: "Cầu Québec sập lần 1 năm 1907 (75 công nhân thiệt mạng do kỹ sư trưởng Theodore Cooper và giám sát McLure bỏ qua biến dạng kết cấu), sập lần 2 năm 1916 (lỗi thiết bị nâng)." },
+      { id: 904, ch: 9, tag: "number", q: "'Nhẫn kỹ sư Canada' (Iron Ring) được trao từ năm nào, đeo ở ngón tay nào và khi nào phải trả lại?", options: ["Từ năm 1907, đeo ngón áp út tay trái, giữ vĩnh viễn", "Từ năm 1922, đeo ở ngón út của tay làm việc chính, trả lại khi nghỉ hưu hoặc qua đời", "Từ năm 1986, đeo ngón trỏ tay phải, trả lại khi đổi công ty", "Từ năm 1922, đeo ngón cái, làm bằng vàng trơn"], ans: 1, exp: "Nhẫn kỹ sư Canada trao từ năm 1922 (làm từ sắt cầu Québec sập), bề mặt nhám có khía, đeo ngón út tay làm việc chính, trả lại khi nghỉ hưu hoặc qua đời." },
+      { id: 905, ch: 9, tag: "number", q: "Thảm họa tàu con thoi Challenger xảy ra vào năm nào và bắt nguồn từ sự cố kỹ thuật nào đã được các kỹ sư hãng Morton Thiokol cảnh báo trước?", options: ["Năm 1986 – Vòng đệm (O-ring) mất đàn hồi, giòn trong thời tiết lạnh dưới 0°C", "Năm 1999 – Nhầm đơn vị pound và Newton", "Năm 1986 – Hết nhiên liệu lỏng", "Năm 1975 – Lỗi phần mềm điều khiển"], ans: 0, exp: "Tàu Challenger nổ năm 1986 do vòng đệm cao su O-ring mất đàn hồi ở nhiệt độ dưới 0°C; quản lý NASA đã phớt lờ cảnh báo của kỹ sư Morton Thiokol." },
+      { id: 906, ch: 9, tag: "concept", q: "Theo tư tưởng Chủ tịch Hồ Chí Minh, mối quan hệ giữa Cần, Kiệm, Liêm với Chính là gì?", options: ["Cần, kiệm, liêm là rễ của Chính; một người phải cần, kiệm, liêm nhưng phải chính mới là người hoàn toàn trọn vẹn", "Bốn đức tính hoàn toàn độc lập nhau", "Chỉ cần Chính mà không cần Cần, Kiệm, Liêm", "Liêm là nền tảng duy nhất của Chính"], ans: 0, exp: "Cần, kiệm, liêm là rễ của Chính; cùng với 'Chí công vô tư' tạo nên chuẩn mực nhân cách." },
+      { id: 907, ch: 9, tag: "concept", q: "Nhận định nào sau đây về mối quan hệ giữa 'Hợp pháp' và 'Hợp đạo đức' là chính xác?", options: ["Mọi hành vi hợp pháp đều hoàn toàn hợp đạo đức", "Hợp pháp không đồng nghĩa với hợp đạo đức, vì nhiệm vụ hợp pháp có thể chưa đạt tới tiêu chuẩn đạo đức cao nhất", "Đạo đức có tính cưỡng chế pháp lý cao hơn luật pháp", "Luật pháp bao phủ toàn bộ chuẩn mực đạo đức"], ans: 1, exp: "Hợp pháp chỉ là mức sàn tối thiểu của pháp luật, chưa chắc đã hợp đạo đức (ví dụ lịch sử từng hợp pháp hóa chế độ nô lệ)." },
+      { id: 908, ch: 9, tag: "concept", q: "Bổn phận đầu tiên và tối cao của người kỹ sư theo các bộ chuẩn mực đạo đức nghề nghiệp (ASME, IEEE, NSPE) là gì?", options: ["Tối đa hóa lợi nhuận cho chủ doanh nghiệp", "Bảo vệ cuộc sống, an toàn, sức khỏe, tài sản và phúc lợi của cộng đồng", "Tuân lệnh cấp trên trong mọi tình huống", "Nâng cao thù lao cá nhân"], ans: 1, exp: "An toàn, sức khỏe và phúc lợi cộng đồng luôn là ưu tiên số 1, xếp trên lợi ích của công ty hay khách hàng." },
+      { id: 909, ch: 9, tag: "concept", q: "Luật 'Bàn tay sạch' trong tiêu chuẩn đạo đức nghề nghiệp kỹ sư yêu cầu điều gì?", options: ["Rửa tay sạch trước khi vẽ", "Không tham gia làm ăn, không liên quan đến các cá nhân, tổ chức có hành vi bất hợp pháp, gian dối, tham nhũng, hối lộ, rửa tiền", "Tự làm mọi khâu không thuê ngoài", "Công khai tài khoản cá nhân"], ans: 1, exp: "Luật 'Bàn tay sạch' cấm tuyệt đối sự dính líu đến tham nhũng, hối lộ, rửa tiền và gian lận." },
+      { id: 910, ch: 9, tag: "concept", q: "Trong các lý thuyết đánh giá giải pháp tình huống đạo đức, 'Phép thử dư luận' (Publicity Test) là gì?", options: ["Khảo sát 1000 người trên đường", "Tự hỏi điều gì sẽ xảy ra khi quyết định của bạn được đăng trên trang đầu của một tờ báo uy tín: bạn tự hào hay xấu hổ?", "Xem doanh thu tăng hay giảm", "Lấy ý kiến phòng pháp chế"], ans: 1, exp: "Phép thử dư luận đặt câu hỏi: Nếu hành động của bạn lên trang nhất báo uy tín, bạn sẽ tự hào hay xấu hổ?" },
+      { id: 911, ch: 9, tag: "concept", q: "Tiêu chuẩn quốc tế nào quy định chung về An toàn chức năng (Functional Safety) và tiêu chuẩn nào quy định về An ninh mạng công nghiệp (IACS/OT) cho hệ thống tự động hóa?", options: ["ISO 9001 và ISO 14001", "IEC 61508 (An toàn chức năng) và IEC 62443 (An ninh mạng IACS/OT)", "IEEE 802.11 và ASME Code", "IEC 62443 và ISO 45001"], ans: 1, exp: "IEC 61508 = An toàn chức năng (Functional Safety); IEC 62443 = An ninh mạng hệ thống điều khiển và tự động hóa công nghiệp (IACS/OT)." },
+      { id: 913, ch: 9, tag: "concept", q: "Bộ quy tắc ứng xử chuyên nghiệp yêu cầu kỹ sư đăng ký tuân thủ mọi quy tắc, NGOẠI TRỪ điều nào không bắt buộc theo Ví dụ 8 trong giáo trình?", options: ["Không tính lệ phí quá mức (vì lệ phí là vấn đề thỏa thuận giữa kỹ sư và khách hàng)", "Tránh xung đột lợi ích", "Thực hiện dịch vụ trong lĩnh vực thẩm quyền", "Không cạnh tranh không công bằng với đồng nghiệp"], ans: 0, exp: "Theo Ví dụ 8 trong giáo trình, mức lệ phí là sự thỏa thuận thương mại giữa kỹ sư và khách hàng nên không bị áp đặt cứng trong bộ quy tắc đạo đức." }
+    ];
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & TAB SWITCHING
+    // =========================================================================
+    let currentTagFilter = 'all';
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 8;
+
+    let reviewAnswers = {};
+    try {
+      const saved = safeStorage.get('nmctks_review_v1');
+      if (saved) reviewAnswers = JSON.parse(saved);
+    } catch (e) {}
+
+    function switchTab(tab) {
+      ['review', 'cram', 'exam'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('nav-' + t);
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-300');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-' + tab);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-300');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. RENDER TAB 2: TỔNG HỢP SỐ LIỆU & QUY TRÌNH
+    // =========================================================================
+    function renderCramSheets() {
+      const numContainer = document.getElementById('cram-numbers-list');
+      numContainer.innerHTML = CRAM_NUMBERS.map(item => `
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 hover:border-amber-400 transition">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-900">${item.ch}</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-900">${item.title}</span>
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">${item.val}</p>
+        </div>
+      `).join('');
+
+      const procContainer = document.getElementById('cram-processes-list');
+      procContainer.innerHTML = CRAM_PROCESSES.map(item => `
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 hover:border-rose-400 transition">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-rose-200/80 text-rose-900">${item.ch}</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-900">${item.name}</span>
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-medium">${item.steps}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. RENDER TAB 1: ÔN TẬP & PHÂN TRANG CHỐNG CẮT ĐÁY
+    // =========================================================================
+    function getTagBadge(tag) {
+      if (tag === 'number') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">🔢 Bẫy Số liệu / Quy đổi</span>`;
+      if (tag === 'process') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">🔄 Bẫy Các bước / Quy trình</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">💡 Khái niệm / Tình huống</span>`;
+    }
+
+    function setTagFilter(tag) {
+      currentTagFilter = tag;
+      currentPage = 1;
+      document.querySelectorAll('.tag-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tag') === tag;
+        if (isTarget) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-500');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500');
+        }
+      });
+      renderReviewList();
+    }
+
+    function handleFilterChange() {
+      currentPage = 1;
+      renderReviewList();
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderReviewList();
+      document.getElementById('top-anchor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateReviewStats() {
+      const answeredIds = Object.keys(reviewAnswers);
+      let correctCount = 0;
+      answeredIds.forEach(id => {
+        const qObj = QUESTIONS_DB.find(q => q.id == id);
+        if (qObj && reviewAnswers[id] === qObj.ans) correctCount++;
+      });
+      document.getElementById('stat-answered').textContent = answeredIds.length;
+      document.getElementById('stat-correct').textContent = correctCount;
+    }
+
+    function selectReviewOption(qId, optIdx) {
+      reviewAnswers[qId] = optIdx;
+      safeStorage.set('nmctks_review_v1', JSON.stringify(reviewAnswers));
+      updateReviewStats();
+      renderReviewList();
+    }
+
+    function resetReviewProgress() {
+      reviewAnswers = {};
+      safeStorage.remove('nmctks_review_v1');
+      updateReviewStats();
+      renderReviewList();
+    }
+
+    function buildPaginationBar(totalItems, totalPages, startIdx, endIdx) {
+      if (totalItems === 0) return '';
+      let pageButtons = '';
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages > 8 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+          if (p === 3 || p === totalPages - 2) pageButtons += `<span class="px-1 text-slate-400 text-xs">...</span>`;
+          continue;
+        }
+        const active = p === currentPage
+          ? "bg-indigo-600 text-white border-indigo-600 font-bold"
+          : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50";
+        pageButtons += `<button onclick="goToPage(${p})" class="w-8 h-8 rounded-lg border text-xs font-mono transition ${active}">${p}</button>`;
+      }
+
+      return `
+        <div class="text-xs text-slate-600 font-medium">
+          Hiển thị <strong>${startIdx + 1}–${endIdx}</strong> / <strong>${totalItems}</strong> câu hỏi (Trang ${currentPage}/${totalPages})
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 h-8 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+            ← Trước
+          </button>
+          ${pageButtons}
+          <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 h-8 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+            Sau →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderReviewList() {
+      const chVal = document.getElementById('chapter-select').value;
+      const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const filtered = QUESTIONS_DB.filter(item => {
+        const matchCh = chVal === 'all' || String(item.ch) === chVal;
+        const matchTag = currentTagFilter === 'all' || item.tag === currentTagFilter;
+        const matchKw = !keyword ||
+          item.q.toLowerCase().includes(keyword) ||
+          item.exp.toLowerCase().includes(keyword) ||
+          item.options.some(o => o.toLowerCase().includes(keyword));
+        return matchCh && matchTag && matchKw;
+      });
+
+      const container = document.getElementById('review-list');
+      const pagTop = document.getElementById('pagination-top');
+      const pagBottom = document.getElementById('pagination-bottom');
+
+      if (filtered.length === 0) {
+        pagTop.innerHTML = '';
+        pagBottom.innerHTML = '';
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">Không tìm thấy câu hỏi phù hợp với bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+      if (currentPage > totalPages) currentPage = 1;
+      const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+      const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, filtered.length);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      const pagHtml = buildPaginationBar(filtered.length, totalPages, startIdx, endIdx);
+      pagTop.innerHTML = pagHtml;
+      pagBottom.innerHTML = pagHtml;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = pageItems.map((item, idx) => {
+        const globalNum = startIdx + idx + 1;
+        const userChoice = reviewAnswers[item.id];
+        const isAnswered = userChoice !== undefined;
+
+        const optionsHtml = item.options.map((opt, oIdx) => {
+          let cls = "border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
+          let badge = `<span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-bold flex items-center justify-center shrink-0">${letters[oIdx]}</span>`;
+
+          if (isAnswered) {
+            if (oIdx === item.ans) {
+              cls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+              badge = `<span class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">✓</span>`;
+            } else if (oIdx === userChoice && userChoice !== item.ans) {
+              cls = "border-rose-500 bg-rose-50 text-rose-950";
+              badge = `<span class="w-6 h-6 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              cls = "border-slate-200 bg-slate-50/60 text-slate-400";
+            }
+          }
+
+          return `
+            <button onclick="selectReviewOption(${item.id}, ${oIdx})" class="w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${cls}">
+              ${badge}
+              <span class="text-xs sm:text-sm leading-snug pt-0.5">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-slate-900 text-white">Câu ${globalNum}</span>
+                <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded border border-indigo-100">Chương ${item.ch}</span>
+                ${getTagBadge(item.tag)}
+              </div>
+              ${isAnswered ? (userChoice === item.ans
+                ? '<span class="text-xs font-bold text-emerald-600">Chính xác ✓</span>'
+                : '<span class="text-xs font-bold text-rose-600">Sai bẫy ✕</span>') : ''}
+            </div>
+            <p class="font-bold text-sm sm:text-base text-slate-900 leading-relaxed">${item.q}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optionsHtml}</div>
+            ${isAnswered ? `
+              <div class="p-3.5 rounded-xl bg-indigo-50/85 border border-indigo-200 text-xs sm:text-sm text-indigo-950 leading-relaxed">
+                <strong class="font-bold text-indigo-700">💡 Giải thích & Mẹo nhớ:</strong> ${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. EXAM SIMULATOR (45 CÂU TỔNG HỢP - 50 PHÚT + MODAL XÁC NHẬN AN TOÀN)
+    // =========================================================================
+    let examQuestions = [];
+    let examUserAnswers = [];
+    let examFlags = [];
+    let currentExamIdx = 0;
+    let timerInterval = null;
+    let timeRemainingSec = 50 * 60;
+    let examSubmitted = false;
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startExam() {
+      let selected = [];
+      for (let c = 1; c <= 9; c++) {
+        const chPool = QUESTIONS_DB.filter(q => q.ch === c);
+        selected = selected.concat(shuffleArray(chPool).slice(0, 5));
+      }
+      examQuestions = shuffleArray(selected);
+      examUserAnswers = new Array(45).fill(null);
+      examFlags = new Array(45).fill(false);
+      currentExamIdx = 0;
+      timeRemainingSec = 50 * 60;
+      examSubmitted = false;
+
+      document.getElementById('exam-intro').classList.add('hidden');
+      document.getElementById('exam-result').classList.add('hidden');
+      document.getElementById('exam-active').classList.remove('hidden');
+
+      const timerBox = document.getElementById('timer-box');
+      timerBox.classList.remove('timer-danger');
+      document.getElementById('exam-timer').className = "font-mono text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-0.5";
+
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeRemainingSec--;
+        updateTimerDisplay();
+        if (timeRemainingSec <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, timeRemainingSec) / 60);
+      const secs = Math.max(0, timeRemainingSec) % 60;
+      const el = document.getElementById('exam-timer');
+      const box = document.getElementById('timer-box');
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (timeRemainingSec <= 180) {
+        el.className = "font-mono text-2xl sm:text-3xl font-extrabold text-rose-600 mt-0.5";
+        box.classList.add('timer-danger');
+      } else if (timeRemainingSec <= 600) {
+        el.className = "font-mono text-2xl sm:text-3xl font-extrabold text-amber-600 mt-0.5";
+      }
+    }
+
+    function renderExamQuestion() {
+      const q = examQuestions[currentExamIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('exam-q-badge').textContent = `Câu ${currentExamIdx + 1} / 45`;
+      document.getElementById('exam-q-chapter').textContent = `Chương ${q.ch}`;
+
+      const tagEl = document.getElementById('exam-q-tag');
+      if (q.tag === 'number') {
+        tagEl.textContent = "🔢 Số liệu & Quy đổi";
+        tagEl.className = "px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold";
+      } else if (q.tag === 'process') {
+        tagEl.textContent = "🔄 Các bước & Quy trình";
+        tagEl.className = "px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 text-xs font-semibold";
+      } else {
+        tagEl.textContent = "💡 Khái niệm & Tình huống";
+        tagEl.className = "px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 text-xs font-semibold";
+      }
+
+      const flagBtn = document.getElementById('exam-flag-btn');
+      if (examFlags[currentExamIdx]) {
+        flagBtn.className = "px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-100 text-xs font-bold text-amber-900 transition";
+        flagBtn.textContent = "🚩 Đã đánh dấu";
+      } else {
+        flagBtn.className = "px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-amber-50 transition";
+        flagBtn.textContent = "🚩 Đánh dấu xem lại";
+      }
+
+      document.getElementById('exam-q-text').textContent = q.q;
+
+      const selectedOpt = examUserAnswers[currentExamIdx];
+      document.getElementById('exam-options').innerHTML = q.options.map((opt, idx) => {
+        const isSel = selectedOpt === idx;
+        return `
+          <button onclick="chooseExamAnswer(${idx})" class="w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
+            isSel
+              ? 'border-indigo-600 bg-indigo-50/90 text-indigo-950 font-semibold ring-1 ring-indigo-600'
+              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
+          }">
+            <span class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 ${
+              isSel ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+            }">${letters[idx]}</span>
+            <span class="text-sm leading-snug pt-1">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-prev').disabled = currentExamIdx === 0;
+      document.getElementById('btn-next').textContent = currentExamIdx === 44 ? "Đã đến câu cuối (45/45)" : "Câu tiếp theo →";
+    }
+
+    function chooseExamAnswer(optIdx) {
+      examUserAnswers[currentExamIdx] = optIdx;
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function toggleFlagQuestion() {
+      examFlags[currentExamIdx] = !examFlags[currentExamIdx];
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function prevExamQuestion() {
+      if (currentExamIdx > 0) {
+        currentExamIdx--;
+        renderExamQuestion();
+        renderExamPalette();
+      }
+    }
+
+    function nextExamQuestion() {
+      if (currentExamIdx < 44) {
+        currentExamIdx++;
+        renderExamQuestion();
+        renderExamPalette();
+      }
+    }
+
+    function jumpToExamQuestion(idx) {
+      currentExamIdx = idx;
+      renderExamQuestion();
+      renderExamPalette();
+    }
+
+    function renderExamPalette() {
+      const answeredCount = examUserAnswers.filter(a => a !== null).length;
+      document.getElementById('exam-answered-count').textContent = answeredCount;
+
+      document.getElementById('exam-palette').innerHTML = examQuestions.map((_, idx) => {
+        const isCur = idx === currentExamIdx;
+        const isAns = examUserAnswers[idx] !== null;
+        const isFlag = examFlags[idx];
+
+        let style = "bg-slate-100 text-slate-700 border-slate-300";
+        if (isFlag) style = "bg-amber-400 text-slate-900 border-amber-500 font-bold";
+        else if (isAns) style = "bg-indigo-600 text-white border-indigo-600 font-bold";
+
+        if (isCur) style += " ring-2 ring-offset-1 ring-slate-900";
+
+        return `
+          <button onclick="jumpToExamQuestion(${idx})" class="h-8 rounded-lg border text-xs font-mono transition ${style}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openSubmitModal() {
+      const unanswered = examUserAnswers.filter(a => a === null).length;
+      document.getElementById('submit-modal-text').innerHTML = unanswered > 0
+        ? `Bạn vẫn còn <strong class="text-rose-600">${unanswered} câu</strong> chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`
+        : `Bạn đã hoàn thành đầy đủ <strong>45/45 câu</strong>. Xác nhận nộp bài để hệ thống chấm điểm chi tiết theo từng chương?`;
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    function confirmModalSubmit() {
+      closeSubmitModal();
+      submitExam(false);
+    }
+
+    function submitExam(isAuto) {
+      if (examSubmitted) return;
+      examSubmitted = true;
+      if (timerInterval) clearInterval(timerInterval);
+
+      const usedSec = (50 * 60) - Math.max(0, timeRemainingSec);
+      const usedMin = Math.floor(usedSec / 60);
+      const usedRemSec = usedSec % 60;
+
+      let totalCorrect = 0;
+      const tagStats = {
+        number: { label: "🔢 Bẫy Số liệu & Quy đổi", total: 0, correct: 0 },
+        process: { label: "🔄 Bẫy Các bước & Quy trình", total: 0, correct: 0 },
+        concept: { label: "💡 Khái niệm & Tình huống", total: 0, correct: 0 }
+      };
+      const chStats = {};
+      for (let c = 1; c <= 9; c++) chStats[c] = { total: 0, correct: 0 };
+
+      examQuestions.forEach((q, idx) => {
+        const isRight = examUserAnswers[idx] === q.ans;
+        if (isRight) totalCorrect++;
+        tagStats[q.tag].total++;
+        if (isRight) tagStats[q.tag].correct++;
+        chStats[q.ch].total++;
+        if (isRight) chStats[q.ch].correct++;
+      });
+
+      const score10 = ((totalCorrect / 45) * 10).toFixed(2);
+      document.getElementById('res-score').textContent = score10;
+      document.getElementById('res-summary').textContent =
+        `${isAuto ? '[Hết giờ tự động nộp] ' : ''}Trả lời đúng ${totalCorrect}/45 câu • Thời gian hoàn thành: ${usedMin} phút ${usedRemSec} giây.`;
+
+      document.getElementById('res-tag-breakdown').innerHTML = Object.values(tagStats).map(st => {
+        const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>${st.label}</span>
+              <span class="font-mono">${st.correct}/${st.total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('res-chapter-breakdown').innerHTML = Object.keys(chStats).map(c => {
+        const st = chStats[c];
+        const good = st.correct >= 4;
+        return `
+          <div class="p-2.5 rounded-xl border text-center ${good ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+            <div class="text-[11px] font-semibold">Chương ${c}</div>
+            <div class="font-mono font-bold text-sm mt-0.5">${st.correct}/${st.total}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('exam-active').classList.add('hidden');
+      document.getElementById('exam-result').classList.remove('hidden');
+      filterResultList('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterResultList(mode) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const list = examQuestions.map((q, idx) => ({ q, idx, userAns: examUserAnswers[idx] }))
+        .filter(item => {
+          if (mode === 'wrong') return item.userAns !== item.q.ans;
+          if (mode === 'trap') return item.q.tag === 'number' || item.q.tag === 'process';
+          return true;
+        });
+
+      const container = document.getElementById('res-questions-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-emerald-700 bg-emerald-50 rounded-xl font-semibold">Xuất sắc! Không có câu nào trong nhóm lọc này.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(({ q, idx, userAns }) => {
+        const isRight = userAns === q.ans;
+        return `
+          <div class="p-4 rounded-xl border ${isRight ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">Câu ${idx + 1}</span>
+                <span class="text-xs font-semibold text-slate-600">Chương ${q.ch}</span>
+                ${getTagBadge(q.tag)}
+              </div>
+              <span class="text-xs font-bold ${isRight ? 'text-emerald-700' : 'text-rose-700'}">
+                ${isRight ? 'Đúng ✓' : (userAns === null ? 'Bỏ trống ⚠️' : 'Sai ✕')}
+              </span>
+            </div>
+            <p class="font-bold text-sm text-slate-900">${q.q}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+              ${q.options.map((opt, oIdx) => {
+                let st = "bg-white border-slate-200 text-slate-600";
+                if (oIdx === q.ans) st = "bg-emerald-100 border-emerald-500 text-emerald-950 font-bold";
+                else if (oIdx === userAns) st = "bg-rose-100 border-rose-500 text-rose-950 font-semibold";
+                return `<div class="p-2.5 rounded-lg border ${st}"><strong>${letters[oIdx]}.</strong> ${opt}</div>`;
+              }).join('')}
+            </div>
+            <div class="text-xs text-indigo-950 bg-indigo-50 border border-indigo-200 p-3 rounded-lg">
+              <strong>Giải thích:</strong> ${q.exp}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // INIT
+    renderCramSheets();
+    updateReviewStats();
+    setTagFilter('all');
+  </script>
+</body>
+</html>
